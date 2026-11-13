@@ -4,6 +4,7 @@ import { makeUser } from '../helpers/actors';
 import { prisma } from '@/lib/db';
 import { balanceByKey, postEntry, reverseSource, syncSource, trialBalance, type PostingDoc } from '@/services/accounting/engine';
 import type { Actor } from '@/services/actor';
+import { dec } from '@/domain/money';
 
 const usd = (debitKey: string, creditKey: string, amount: string, date = '2026-02-10'): PostingDoc => ({
   businessDate: date, descriptionAr: 'اختبار',
@@ -80,5 +81,22 @@ describe('accounting engine', () => {
     const tb = await trialBalance(prisma);
     expect(tb.balanced).toBe(true);
     expect(tb.totalDebit).toBe(tb.totalCredit);
+  });
+});
+
+describe('date boundaries are time-zone safe', () => {
+  it('entries dated on the "to" date are included regardless of the DB session time zone', async () => {
+    await prisma.$executeRawUnsafe(`SET TIME ZONE 'America/Los_Angeles'`);
+    const admin2 = await makeUser('ADMIN');
+    const cash2 = (await prisma.cashAccount.findFirstOrThrow({ where: { currency: 'USD' } })).id;
+    await prisma.$transaction((tx) => postEntry(tx, admin2, 'TEST', 'tz', { businessDate: '2026-02-20', descriptionAr: 'tz', lines: [
+      { account: 'BOX_USD', debit: '3', currency: 'USD', amountOriginal: '3', rate: '6.5', cashAccountId: cash2 },
+      { account: 'CAPITAL', credit: '3', currency: 'USD', amountOriginal: '3', rate: '6.5' }] }));
+    const upTo = await trialBalance(prisma, { to: '2026-02-20' });
+    const capital = upTo.rows.find((r) => r.code === '3101')!;
+    const all = (await trialBalance(prisma, {})).rows.find((r) => r.code === '3101')!;
+    expect(dec(all.balance).minus(dec(capital.balance)).abs().lt(1000)).toBe(true);
+    const only = await trialBalance(prisma, { from: '2026-02-20', to: '2026-02-20' });
+    expect(only.rows.find((r) => r.code === '3101')!.credit).toBe('3.00');
   });
 });

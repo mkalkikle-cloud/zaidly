@@ -245,8 +245,9 @@ export interface TrialRow { accountId: string; code: string; nameAr: string; typ
 export async function trialBalance(db: Tx | typeof prisma, opts: { from?: IsoDate; to?: IsoDate } = {}): Promise<{ rows: TrialRow[]; totalDebit: string; totalCredit: string; balanced: boolean }> {
   const params: unknown[] = [];
   let cond = '';
-  if (opts.from) { params.push(toDbDate(opts.from)); cond += ` AND e."businessDate" >= $${params.length}`; }
-  if (opts.to) { params.push(toDbDate(opts.to)); cond += ` AND e."businessDate" <= $${params.length}`; }
+  // dates are passed as ISO strings and cast to ::date (never as timestamps — session time zone must not shift the boundary)
+  if (opts.from) { toDbDate(opts.from); params.push(opts.from); cond += ` AND e."businessDate" >= $${params.length}::date`; }
+  if (opts.to) { toDbDate(opts.to); params.push(opts.to); cond += ` AND e."businessDate" <= $${params.length}::date`; }
   const rows = await db.$queryRawUnsafe<Array<{ accountId: string; code: string; nameAr: string; type: string; dr: string; cr: string }>>(
     `SELECT a.id AS "accountId", a.code, a."nameAr", a.type::text AS type, COALESCE(SUM(l."debitUsd"),0)::text AS dr, COALESCE(SUM(l."creditUsd"),0)::text AS cr
      FROM journal_lines l JOIN journal_entries e ON e.id = l."entryId" JOIN accounts a ON a.id = l."accountId"
