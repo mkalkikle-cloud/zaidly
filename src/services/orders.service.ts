@@ -142,7 +142,7 @@ export async function createOrder(actor: Actor, input: OrderInput & { costs?: Qu
     const status = await statusBySystemKey('AWAITING_AUCTION_PAYMENT', tx);
     const deadlineDays = await getSetting<number>('auction.deadlineBusinessDays', tx);
     const saleRate = await rateForDate(todayTripoli(), tx);
-    const o = await tx.order.create({
+    await tx.order.create({
       data: {
         id, orderNo, purchaseDate: toDbDate(input.purchaseDate), auctionId: input.auctionId, lotNo: v.lot, vin: v.vin, modelYear: input.modelYear,
         makeId: input.makeId ?? null, modelId: input.modelId ?? null, modelText: input.modelText ?? null, damageTypeId: input.damageTypeId ?? null,

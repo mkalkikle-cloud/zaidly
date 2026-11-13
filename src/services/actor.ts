@@ -1,5 +1,5 @@
 import type { Action, AdminCapability, FieldKey, Module } from '@/domain/permissions';
-import { ADMIN_CAPABILITIES } from '@/domain/permissions';
+import { ADMIN_CAPABILITIES, ACTIONS, FIELD_KEYS, MODULES } from '@/domain/permissions';
 import { Errors } from '@/lib/errors';
 import { prisma, type Tx } from '@/lib/db';
 import { dec } from '@/domain/money';
@@ -25,10 +25,17 @@ export interface Actor {
   sessionId: string | null;
 }
 
+function MODULES_ALL(): string[] {
+  return MODULES.flatMap((m) => ACTIONS.map((a) => `${m}:${a}`));
+}
+function FIELDS_ALL(): FieldKey[] {
+  return [...FIELD_KEYS];
+}
+
 /** Internal actor for scheduled jobs (backups, alerts). Never exposed over HTTP. */
 export const SYSTEM_ACTOR: Actor = {
   userId: '00000000-0000-0000-0000-000000000000', username: 'system', fullName: 'النظام', roleId: '', roleCode: 'SYSTEM',
-  roleNameAr: 'النظام', isSuperAdmin: false, isAdmin: true, permissions: new Set(), fields: new Set(),
+  roleNameAr: 'النظام', isSuperAdmin: false, isAdmin: true, permissions: new Set(MODULES_ALL()), fields: new Set(FIELDS_ALL()),
   capabilities: new Set(ADMIN_CAPABILITIES), discountLimitUsd: '0', dateWindowBack: 0, dateWindowForward: 0,
   ip: null, userAgent: null, sessionId: null,
 };
@@ -58,7 +65,6 @@ export async function loadActor(
   };
 }
 
-import { ACTIONS, FIELD_KEYS, MODULES } from '@/domain/permissions';
 const ALL_FIELDS: string[] = [...FIELD_KEYS];
 function allPerms(): string[] {
   return MODULES.flatMap((m) => ACTIONS.map((a) => `${m}:${a}`));
