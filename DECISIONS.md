@@ -34,3 +34,6 @@ Rule (master prompt §0.2): when something is ambiguous, choose the option safes
 | D-28 | Idempotency | Every create/payment request carries an `Idempotency-Key` (UUID generated when the form opens); duplicates within 48 h return the stored response. | Prompt §2 resilience. |
 | D-29 | Business-date window | Per role (`date_window_days_back/forward`, default 0/0); admins unrestricted; every change audited with reason. | Prompt §12. |
 | D-30 | Users with history | Never hard-deleted; deactivation only. | Prompt §4. |
+| D-31 | Auth library | Custom DB-backed sessions (HTTP-only `SameSite=Lax` cookie holding a 256-bit random token; only its SHA-256 is stored) instead of Auth.js. | Auth.js' credentials provider only supports stateless JWT sessions, which cannot be revoked server-side — that makes "log out everywhere", immediate deactivation, idle timeout and forced resets impossible to guarantee. Strictly better for this system's requirements. |
+| D-32 | CSRF | Every mutating API request must carry an `Origin` header matching the host (checked server-side) + `SameSite=Lax` session cookie. | Standard double defence without token plumbing in every form. |
+| D-02 ✅ | Base currency | **Confirmed by owner on 13/11/2026: USD.** | Owner approval of T01. |
