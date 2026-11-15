@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod-ar';
-import { zDate, zMoney, zRate } from '@/lib/validators';
+import { zDate, zMoney, zRate, zOptMoney } from '@/lib/validators';
 
 export const orderSchema = z.object({
   purchaseDate: zDate,
@@ -16,11 +16,11 @@ export const orderSchema = z.object({
   customerId: z.string().uuid().optional().nullable(),
   portOfArrivalId: z.string().uuid().optional().nullable(),
   dealCurrency: z.enum(['USD', 'LYD']),
-  salePrice: zMoney.optional(),
+  salePrice: zOptMoney,
   salesEmployeeId: z.string().uuid().optional().nullable(),
   internalNotes: z.string().max(2000).optional().nullable(),
   version: z.number().int().optional(),
-  costs: z.object({ k: zMoney.optional(), l: zMoney.optional(), m: zMoney.optional(), s: zMoney.optional(), t: zMoney.optional(), u: zMoney.optional() }).optional(),
+  costs: z.object({ k: zOptMoney, l: zOptMoney, m: zOptMoney, s: zOptMoney, t: zOptMoney, u: zOptMoney }).optional(),
 });
 
 export const costSchema = z.object({

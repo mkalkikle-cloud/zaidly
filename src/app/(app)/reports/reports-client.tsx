@@ -92,7 +92,7 @@ function PL() {
         <Row label="أرباح/خسائر فروق العملة" v={d.fxGain} cur={cur} indent />
         <Row label="إيرادات أخرى" v={d.otherIncome} cur={cur} indent />
         <Row label="إجمالي الإيرادات الأخرى" v={d.totalOtherIncome} cur={cur} bold />
-        {d.expenses.map((e: R) => <Row key={e.code} label={`${e.code} ${e.nameAr}`} v={e} cur={cur} indent />)}
+        {d.expenses.map((e: R) => <Row key={e.code} label={`${e.code} ${e.nameAr}`} v={e} cur={cur} indent neg />)}
         <Row label="إجمالي المصاريف" v={d.totalExpenses} cur={cur} bold neg />
         <tr className="border-t-2 bg-emerald-50 text-base font-bold"><td className="p-3">صافي الربح</td><td className="p-3 text-end"><Money value={cur === 'USD' ? d.netProfit.usd : d.netProfit.lyd} currency={cur} /></td></tr>
       </tbody></table></CardContent></Card>}

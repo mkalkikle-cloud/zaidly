@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod-ar';
-import { zDate, zMoney, zPositiveMoney, zRate } from '@/lib/validators';
+import { zDate, zMoney, zPositiveMoney, zRate, zOptMoney } from '@/lib/validators';
 
 export const customerSchema = z.object({
   name: z.string().trim().min(2).max(120), phone1: z.string().max(30).optional().nullable(), phone2: z.string().max(30).optional().nullable(),
@@ -30,7 +30,7 @@ export const supplierPaymentSchema = z.object({
 });
 export const employeeSchema = z.object({
   userId: z.string().uuid().optional().nullable(), fullName: z.string().trim().min(2).max(120), phone: z.string().max(30).optional().nullable(), jobTitle: z.string().max(80).optional().nullable(),
-  hireDate: zDate.optional().nullable(), salaryAmount: zMoney, salaryCurrency: z.enum(['USD', 'LYD']), commissionAmount: zMoney.optional().nullable(), commissionCurrency: z.enum(['USD', 'LYD']).optional().nullable(),
+  hireDate: zDate.optional().nullable(), salaryAmount: zMoney, salaryCurrency: z.enum(['USD', 'LYD']), commissionAmount: zOptMoney, commissionCurrency: z.enum(['USD', 'LYD']).optional().nullable(),
   isActive: z.boolean().optional(), version: z.number().int().optional(),
 });
 export const domesticSchema = z.object({

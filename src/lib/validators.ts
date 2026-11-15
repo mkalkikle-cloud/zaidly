@@ -10,6 +10,8 @@ export const zMoney = z
   .union([z.string(), z.number()])
   .transform((v) => String(v).trim().replace(/,/g, ''))
   .refine((s) => /^\d+(\.\d{1,2})?$/.test(s), { message: 'أدخل مبلغاً صحيحاً (رقمان عشريان كحد أقصى)' });
+/** Optional money: blank input ('' or null) means "not entered". */
+export const zOptMoney = z.preprocess((v) => (v === '' || v === null ? undefined : v), zMoney.optional());
 export const zPositiveMoney = zMoney.refine((s) => dec(s).gt(0), { message: 'يجب أن يكون المبلغ أكبر من صفر' });
 export const zRate = z
   .union([z.string(), z.number()])

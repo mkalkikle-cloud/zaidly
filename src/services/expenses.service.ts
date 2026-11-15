@@ -46,6 +46,11 @@ export async function syncExpense(tx: Tx, actor: Actor | null, id: string) {
 async function validate(tx: Tx, actor: Actor, i: ExpenseInput) {
   const cat = await tx.lookupItem.findFirst({ where: { id: i.categoryId, listType: 'EXPENSE_CATEGORY', deletedAt: null } });
   if (!cat) throw Errors.validation('اختر بند المصروف.');
+  if (cat.glAccountId) {
+    // accounts that need a sub-ledger (e.g. salaries → employee) cannot be posted from a plain expense
+    const gl = await tx.account.findUnique({ where: { id: cat.glAccountId } });
+    if (gl && gl.subledger !== 'NONE') throw Errors.validation(gl.systemKey === 'EXP_SALARIES' ? 'الرواتب تُسجّل من شاشة «الموظفون والرواتب» (مسير الرواتب) وليس من المصاريف.' : `البند «${cat.labelAr}» مرتبط بحساب يتطلب حساباً فرعياً ولا يُسجّل من المصاريف.`);
+  }
   if (!i.description.trim()) throw Errors.validation('الوصف مطلوب.');
   const ca = await getCashAccount(tx, i.cashAccountId);
   if (ca.currency !== i.currency) throw Errors.validation('عملة الخزينة يجب أن تطابق عملة المصروف.');

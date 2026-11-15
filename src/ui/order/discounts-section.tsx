@@ -36,7 +36,7 @@ export function DiscountsSection({ o, onDone }: { o: OrderView; onDone: () => vo
           </div>
         ))}
         {o.discounts.length === 0 && <p className="text-center text-sm text-muted-foreground">لا توجد خصومات.</p>}
-        <p className="text-xs text-muted-foreground">حد خصمك دون اعتماد: <span className="num">${actor.discountLimitUsd}</span>. الخصم غير المعتمد لا يؤثر على أي إجمالي.</p>
+        <p className="text-xs text-muted-foreground">حد خصمك دون اعتماد: {Number(actor.discountLimitUsd) >= 1e9 ? 'بلا حد' : <span className="num">${actor.discountLimitUsd}</span>}. الخصم غير المعتمد لا يؤثر على أي إجمالي.</p>
       </CardContent>
       <Dialog open={open} onOpenChange={setOpen} title="طلب خصم"
         footer={<Button loading={pending} onClick={async () => { if (await submit('POST', '/api/discounts', { orderId: o.id, ...f }, { success: 'تم الحفظ' })) { setOpen(false); setF({ kind: 'FIXED', value: '', reason: '' }); onDone(); } }}>حفظ</Button>}>

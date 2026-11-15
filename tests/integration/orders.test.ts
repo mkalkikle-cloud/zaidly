@@ -9,6 +9,7 @@ import { updateContainer } from '@/services/containers.service';
 import { setRate } from '@/services/settings.service';
 import type { Actor } from '@/services/actor';
 import { dec } from '@/domain/money';
+import { orderSchema } from '@/lib/schemas/orders';
 
 let admin: Actor;
 async function invariant(orderId: string) {
@@ -118,5 +119,25 @@ describe('orders & containers — formulas and postings', () => {
     const base = { purchaseDate: '2026-10-15', auctionId: o.auctionId, lotNo: o.lotNo, vin: o.vin, modelYear: 2020, dealCurrency: 'USD' as const, salePrice: '11500', containerId: o.containerId, version: o.version };
     await updateOrder(admin, o.id, { ...base, yardLocation: 'A' });
     await expect(updateOrder(admin, o.id, { ...base, yardLocation: 'B' })).rejects.toThrow(/مستخدم آخر/);
+  });
+  it('blank optional cost boxes in the order form mean "not entered" (not a validation error)', () => {
+    const r = orderSchema.safeParse({ purchaseDate: '2026-10-15', auctionId: '01900000-0000-7000-8000-000000000000', lotNo: '1', vin: 'JHMCV1F30LA700001', modelYear: 2020, dealCurrency: 'USD', salePrice: '', costs: { k: '4200', l: '', m: '', s: '', t: '', u: '' } });
+    expect(r.success, JSON.stringify(r.error?.issues)).toBe(true);
+    expect(r.data?.costs).toMatchObject({ k: '4200' });
+    expect(r.data?.costs?.s).toBeUndefined();
+    expect(orderSchema.safeParse({ purchaseDate: '2026-10-15', auctionId: '01900000-0000-7000-8000-000000000000', lotNo: '1', vin: 'x', modelYear: 2020, dealCurrency: 'USD', costs: { k: '12.345' } }).success).toBe(false);
+  });
+
+  it('a role without price visibility can edit a priced car; the price and currency are kept', async () => {
+    const o = await goldenOrder(admin, { lot: '55500011', vin: vin() });
+    const logistics = await makeUser('LOGISTICS');
+    const fresh = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+    // what the edit form sends for this role: no salePrice; currency default from the redacted view
+    await updateOrder(logistics, o.id, { purchaseDate: '2026-10-15', auctionId: fresh.auctionId, lotNo: fresh.lotNo, vin: fresh.vin, modelYear: 2020, dealCurrency: 'LYD', containerId: fresh.containerId, yardLocation: 'Savannah GA', version: fresh.version });
+    const after = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+    expect(after.yardLocation).toBe('Savannah GA');
+    expect(after.salePrice.toFixed(2)).toBe('11500.00');
+    expect(after.dealCurrency).toBe('USD');
+    await invariant(o.id);
   });
 });

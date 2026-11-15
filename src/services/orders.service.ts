@@ -186,7 +186,10 @@ export async function updateOrder(actor: Actor, id: string, input: OrderInput) {
     if (!before || before.deletedAt) throw Errors.notFound('الطلبية');
     const v = await validateOrder(tx, input, id);
     if (fromDbDate(before.purchaseDate) !== input.purchaseDate) assertBusinessDate(actor, input.purchaseDate, 'تاريخ الشراء');
-    const priceChanged = !dec(input.salePrice || 0).eq(dec(before.salePrice)) || input.dealCurrency !== before.dealCurrency;
+    // a caller without price visibility sends no price/currency: keep what is stored (never read "absent" as zero)
+    const salePrice = input.salePrice === undefined ? dec(before.salePrice).toFixed(2) : input.salePrice || '0';
+    const dealCurrency = hasField(actor, 'balance.view') ? input.dealCurrency : before.dealCurrency;
+    const priceChanged = !dec(salePrice).eq(dec(before.salePrice)) || dealCurrency !== before.dealCurrency;
     if (priceChanged && !hasField(actor, 'balance.view')) throw Errors.forbidden('تعديل سعر البيع');
     if (before.saleStatus === 'CONFIRMED' && (priceChanged || input.customerId !== before.customerId)) {
       if (!actor.isAdmin) throw new AppError('SOLD_LOCKED', 'البيع مؤكد. تعديل السعر أو العميل أو العملة بعد تأكيد البيع للمدير فقط (ستُعاد قيود البيع تلقائياً).', 403);
@@ -202,8 +205,8 @@ export async function updateOrder(actor: Actor, id: string, input: OrderInput) {
       data: {
         purchaseDate: toDbDate(input.purchaseDate), auctionId: input.auctionId, lotNo: v.lot, vin: v.vin, modelYear: input.modelYear, makeId: input.makeId ?? null,
         modelId: input.modelId ?? null, modelText: input.modelText ?? null, damageTypeId: input.damageTypeId ?? null, yardLocation: input.yardLocation ?? null,
-        containerId: input.containerId ?? null, customerId: input.customerId ?? null, portOfArrivalId: input.portOfArrivalId ?? null, dealCurrency: input.dealCurrency,
-        salePrice: input.salePrice || '0', salesEmployeeId: input.salesEmployeeId ?? null, internalNotes: input.internalNotes ?? null,
+        containerId: input.containerId ?? null, customerId: input.customerId ?? null, portOfArrivalId: input.portOfArrivalId ?? null, dealCurrency,
+        salePrice, salesEmployeeId: input.salesEmployeeId ?? null, internalNotes: input.internalNotes ?? null,
         ...(priceChanged && before.saleStatus !== 'CONFIRMED' ? { saleRateSnapshot: await rateForDate(todayTripoli(), tx) } : {}),
         version: { increment: 1 }, updatedById: actor.userId,
       },

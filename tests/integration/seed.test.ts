@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { freshDatabase } from '../helpers/db';
 import { prisma } from '@/lib/db';
+import { makeSuperAdmin } from '../helpers/actors';
+import { dashboard, liveBalanceSheet } from '@/services/reports.service';
+import { trialBalance } from '@/services/accounting/engine';
 
 describe('base seed (clean start)', () => {
   beforeAll(freshDatabase);
@@ -38,5 +41,24 @@ describe('base seed (clean start)', () => {
         await tx.journalLine.create({ data: { id: newId(), entryId: id, lineNo: 2, accountId: acc2.id, creditUsd: '99', ...base } });
       }),
     ).rejects.toThrow(/JOURNAL_UNBALANCED/);
+  });
+  it('clean start: every dashboard KPI and live balance figure is zero (§20.9)', async () => {
+    const admin = await makeSuperAdmin();
+    const d = await dashboard(admin, {});
+    expect(d.kpis.carCount).toBe(0);
+    for (const [k, v] of Object.entries(d.kpis)) {
+      if (k === 'carCount') continue;
+      expect(v, k).not.toBeNull();
+      expect(Number((v as { usd: string }).usd), k).toBe(0);
+      expect(Number((v as { lyd: string }).lyd), k).toBe(0);
+    }
+    expect(d.byStatus.every((s) => s.count === 0)).toBe(true);
+    const live = await liveBalanceSheet(admin);
+    expect(Number(live.totalAssets)).toBe(0);
+    expect(Number(live.totalLiabilities)).toBe(0);
+    expect(Number(live.profitYear)).toBe(0);
+    const tb = await trialBalance(prisma);
+    expect(tb.balanced).toBe(true);
+    expect(Number(tb.totalDebit)).toBe(0);
   });
 });

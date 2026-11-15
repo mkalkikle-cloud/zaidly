@@ -63,6 +63,9 @@ export function useDraft<T extends object>(key: string | null, initial: T): [T, 
  * Submit helper: one idempotency key per logical submission (kept across retries, renewed after success),
  * blocks double clicks, shows Arabic toasts, surfaces field errors.
  */
+/** Fired on window when the server rejects a save because the record changed meanwhile. */
+export const CONFLICT_EVENT = 'fc:version-conflict';
+
 export function useSubmit<TRes = unknown>() {
   const keyRef = useRef<string>(newIdempotencyKey());
   const [pending, setPending] = useState(false);
@@ -81,7 +84,11 @@ export function useSubmit<TRes = unknown>() {
         return r;
       } catch (e) {
         if (e instanceof ApiError) {
-          if (e.code === 'VERSION_CONFLICT') setConflict(true);
+          if (e.code === 'VERSION_CONFLICT') {
+            setConflict(true);
+            // the app shell shows the blocking conflict dialog (no silent overwrite, reload to see the latest data)
+            if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CONFLICT_EVENT));
+          }
           if (e.code === 'OFFLINE') {
             toast.error(e.message, { duration: 8000 });
           } else {

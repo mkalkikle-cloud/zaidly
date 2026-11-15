@@ -7,7 +7,8 @@ import { Bell, LogOut, Menu, WifiOff, X, KeyRound } from 'lucide-react';
 import * as DM from '@radix-ui/react-dropdown-menu';
 import { NAV, NAV_GROUPS } from '../nav';
 import { useActor } from '../lib/actor-context';
-import { useOnline } from '../lib/hooks';
+import { useOnline, CONFLICT_EVENT } from '../lib/hooks';
+import { ConflictDialog } from '../components/dialog';
 import { cn } from '../lib/cn';
 import { api } from '../lib/api-client';
 import { formatDateTime } from '@/domain/dates';
@@ -66,6 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
+        <ConflictHost />
       </div>
     </div>
   );
@@ -142,4 +144,15 @@ function NotificationBell() {
       </DM.Portal>
     </DM.Root>
   );
+}
+
+/** One conflict dialog for every form: opened by useSubmit when a save hits a newer version. */
+function ConflictHost() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(CONFLICT_EVENT, on);
+    return () => window.removeEventListener(CONFLICT_EVENT, on);
+  }, []);
+  return <ConflictDialog open={open} onReload={() => window.location.reload()} />;
 }

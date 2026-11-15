@@ -1,3 +1,4 @@
+import { todayTripoli } from '@/domain/dates';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { freshDatabase } from '../helpers/db';
 import { makeUser } from '../helpers/actors';
@@ -80,7 +81,7 @@ describe('end-to-end money flow (golden car, LYD+USD, discounts, fines, delete/r
 
   it('discount above the sales limit stays pending (no effect) until approved', async () => {
     const sales = await makeUser('SALES');
-    const d = await requestDiscount(sales, { orderId, kind: 'FIXED', value: '500', reason: 'عميل دائم', businessDate: '2026-11-13' });
+    const d = await requestDiscount(sales, { orderId, kind: 'FIXED', value: '500', reason: 'عميل دائم', businessDate: todayTripoli() });
     expect(d.status).toBe('PENDING');
     expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).acRemaining.toFixed(2)).toBe('4500.00');
     expect(await prisma.notification.count({ where: { type: 'DISCOUNT_PENDING' } })).toBeGreaterThan(0);
