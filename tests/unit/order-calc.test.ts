@@ -67,7 +67,7 @@ describe('formula edge cases', () => {
 });
 
 describe('container allocation', () => {
-  const cars = (n: number) => Array.from({ length: n }, (_, i) => ({ orderId: `o${i}`, orderNo: `FC-2026-${String(i + 1).padStart(4, '0')}`, basis: (i + 1) * 1000 }));
+  const cars = (n: number) => Array.from({ length: n }, (_, i) => ({ orderId: `o${i}`, orderNo: `CL-2026-${String(i + 1).padStart(4, '0')}`, basis: (i + 1) * 1000 }));
   it('equal split reconciles exactly with remainder on last car', () => {
     const a = allocate('1800', cars(7), 'EQUAL');
     expect(sum([...a.values()]).toFixed(2)).toBe('1800.00');

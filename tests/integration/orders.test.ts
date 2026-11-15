@@ -30,7 +30,7 @@ describe('orders & containers — formulas and postings', () => {
   it('golden car: N, P, Q, R, V, X, Y, AD + order number', async () => {
     const c = await makeContainer(admin, 'MSKU1234567', '1800');
     const o = await goldenOrder(admin, { containerId: c.id });
-    expect(o.orderNo).toMatch(/^FC-\d{4}-0001$/);
+    expect(o.orderNo).toMatch(/^CL-\d{4}-0001$/);
     expect(o.nUsTotal.toFixed(2)).toBe('5600.00');
     expect(o.pOceanShare.toFixed(2)).toBe('1800.00');
     expect(o.qCif.toFixed(2)).toBe('7400.00');

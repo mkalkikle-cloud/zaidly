@@ -12,7 +12,6 @@ const securityHeaders = [
   },
 ];
 const nextConfig = {
-  output: 'standalone',
   poweredByHeader: false,
   serverExternalPackages: ['@node-rs/argon2', 'sharp', 'playwright-core', 'exceljs'],
   experimental: { serverActions: { bodySizeLimit: '25mb' } },

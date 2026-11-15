@@ -45,7 +45,7 @@ The workbook was read cell by cell (formulas, not cached values). Findings:
 
 | Col | Header | New field / source | Type | Rule |
 |---|---|---|---|---|
-| A | م | `orders.order_no` | text, unique | `FC-YYYY-NNNN`, gapless per year (D-10) |
+| A | م | `orders.order_no` | text, unique | `CL-YYYY-NNNN`, gapless per year (D-10) |
 | B | تاريخ الشراء | `orders.purchase_date` | date (business date) | required |
 | C | المزاد | `orders.auction_id` → `lookup_items(type=AUCTION)` | FK | Copart, IAA seeded |
 | D | رقم اللوت | `orders.lot_no` | text | required; unique per (auction, lot) among active orders |

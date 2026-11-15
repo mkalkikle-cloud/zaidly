@@ -13,7 +13,7 @@ export async function nextNumber(tx: Tx, docType: string, year: number): Promise
 }
 
 export const DOC_PREFIX: Record<string, { prefix: string; pad: number }> = {
-  ORDER: { prefix: 'FC', pad: 4 },
+  ORDER: { prefix: 'CL', pad: 4 },
   RECEIPT: { prefix: 'RC', pad: 5 },
   INVOICE: { prefix: 'INV', pad: 5 },
   PROFORMA: { prefix: 'PF', pad: 5 },
