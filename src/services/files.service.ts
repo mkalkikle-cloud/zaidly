@@ -4,7 +4,7 @@ import { newId } from '@/lib/ids';
 import { sha256 } from '@/lib/crypto';
 import { Errors } from '@/lib/errors';
 import { storage } from './storage';
-import type { Actor } from './actor';
+import { can, type Actor } from './actor';
 
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['jpeg', 'png', 'webp', 'heif', 'avif', 'gif', 'tiff']);
@@ -42,8 +42,24 @@ export async function saveAttachment(actor: Actor, buf: Buffer, originalName: st
   return prisma.storedFile.create({ data: { id, storageKey: key, mime, sizeBytes: data.length, sha256: sha256(data), originalName: originalName?.slice(0, 200) ?? null, uploadedById: actor.userId } });
 }
 
-export async function readFileRecord(id: string) {
+/**
+ * Read an attachment with the permission of the record it belongs to:
+ * expense receipt → EXPENSES:view, fine attachment → FINES:view, company logo → any signed-in user,
+ * an attachment not yet linked → only its uploader or an admin.
+ */
+export async function readFileRecord(actor: Actor, id: string) {
   const f = await prisma.storedFile.findUnique({ where: { id } });
   if (!f) throw Errors.notFound('الملف');
+  const [expense, fine, profile] = await Promise.all([
+    prisma.expense.findFirst({ where: { attachmentId: id }, select: { id: true } }),
+    prisma.fine.findFirst({ where: { attachmentId: id }, select: { id: true } }),
+    prisma.setting.findUnique({ where: { key: 'company.profile' } }),
+  ]);
+  const isLogo = (profile?.value as { logoFileId?: string | null } | null)?.logoFileId === id;
+  const allowed = isLogo
+    || (expense && can(actor, 'EXPENSES', 'view'))
+    || (fine && can(actor, 'FINES', 'view'))
+    || (!expense && !fine && (actor.isAdmin || f.uploadedById === actor.userId));
+  if (!allowed) throw Errors.notFound('الملف'); // 404, not 403: do not confirm the file exists
   return { meta: f, data: await storage().get(f.storageKey) };
 }
