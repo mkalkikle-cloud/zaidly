@@ -14,7 +14,7 @@ export default function TrackLookupPage() {
   return (
     <main className="mx-auto max-w-md p-4">
       <div className="mb-4 rounded-xl bg-gradient-to-l from-red-800 to-slate-900 p-5 text-white">
-        <p className="text-2xl font-bold">فورزا كارز</p>
+        <p className="text-2xl font-bold">كارز LY</p>
         <p className="text-sm opacity-90">تتبع سيارتك من المزاد حتى الاستلام</p>
       </div>
       <form className="space-y-4 rounded-xl bg-white p-5 shadow" onSubmit={async (e) => {

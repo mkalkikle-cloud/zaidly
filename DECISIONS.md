@@ -1,4 +1,4 @@
-# DECISIONS.md — Forza Cars Management System
+# DECISIONS.md — Cars LY Management System
 
 Rule (master prompt §0.2): when something is ambiguous, choose the option safest for financial accuracy and data integrity, record it here, continue. Items marked **[OWNER]** need explicit confirmation.
 
@@ -37,3 +37,8 @@ Rule (master prompt §0.2): when something is ambiguous, choose the option safes
 | D-31 | Auth library | Custom DB-backed sessions (HTTP-only `SameSite=Lax` cookie holding a 256-bit random token; only its SHA-256 is stored) instead of Auth.js. | Auth.js' credentials provider only supports stateless JWT sessions, which cannot be revoked server-side — that makes "log out everywhere", immediate deactivation, idle timeout and forced resets impossible to guarantee. Strictly better for this system's requirements. |
 | D-32 | CSRF | Every mutating API request must carry an `Origin` header matching the host (checked server-side) + `SameSite=Lax` session cookie. | Standard double defence without token plumbing in every form. |
 | D-02 ✅ | Base currency | **Confirmed by owner on 13/11/2026: USD.** | Owner approval of T01. |
+
+## D-33 — Brand name: «كارز LY» / Cars LY (owner request, 2026-11-15)
+- The owner renamed the company: "Forza" removed and "LY" added → Arabic «كارز LY», English "Cars LY". Applied to every screen, PDF footer/header (via company settings seed), tracking page, WhatsApp messages, Excel metadata and 2FA issuer.
+- On an already-installed system the name on PDFs comes from **الإعدادات ← بيانات الشركة**, so change it there too (the seed only sets the default for new installs).
+- Internal technical identifiers (folder `forza-cars`, database names `forza_*`, `fc.*` DB settings, cookie names) are unchanged: renaming them would only break existing installs and backups and is invisible to users.

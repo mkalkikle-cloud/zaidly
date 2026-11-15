@@ -14,7 +14,7 @@ export const GET = route({ schema: z.object({ kind: z.enum(['INVOICE', 'PROFORMA
     if (!p) throw Errors.notFound('الدفعة');
     const link = signDocLink('RECEIPT', p.id);
     await audit(prisma, actor, { action: 'EXPORT', module: 'PAYMENTS', entityType: 'Payment', entityId: p.id, descriptionAr: `مشاركة إيصال ${p.receiptNo} عبر واتساب` });
-    return { link, whatsapp: whatsappLink(p.customer.phone1, `مرحباً ${p.customer.name}،\nإيصال الدفعة رقم ${p.receiptNo} من فورزا كارز:\n${link}\nشكراً لتعاملكم معنا.`) };
+    return { link, whatsapp: whatsappLink(p.customer.phone1, `مرحباً ${p.customer.name}،\nإيصال الدفعة رقم ${p.receiptNo} من كارز LY:\n${link}\nشكراً لتعاملكم معنا.`) };
   }
   requirePermission(actor, 'ORDERS', 'print');
   const o = await prisma.order.findUnique({ where: { id: input.id }, include: { customer: true } });
@@ -22,5 +22,5 @@ export const GET = route({ schema: z.object({ kind: z.enum(['INVOICE', 'PROFORMA
   const link = signDocLink(input.kind, o.id);
   const name = input.kind === 'INVOICE' ? 'فاتورة' : input.kind === 'PROFORMA' ? 'الفاتورة المبدئية' : 'إذن التسليم';
   await audit(prisma, actor, { action: 'EXPORT', module: 'ORDERS', entityType: 'Order', entityId: o.id, descriptionAr: `مشاركة ${name} ${o.orderNo} عبر واتساب` });
-  return { link, whatsapp: whatsappLink(o.customer.phone1, `مرحباً ${o.customer.name}،\n${name} سيارتك (VIN ${o.vin}) من فورزا كارز:\n${link}\nتتبع سيارتك: ${trackingUrl(o.trackingToken)}`) };
+  return { link, whatsapp: whatsappLink(o.customer.phone1, `مرحباً ${o.customer.name}،\n${name} سيارتك (VIN ${o.vin}) من كارز LY:\n${link}\nتتبع سيارتك: ${trackingUrl(o.trackingToken)}`) };
 });

@@ -252,7 +252,7 @@ test('concurrent edit: the second editor gets a conflict, no silent overwrite (�
   await expect(dialog(page)).toBeHidden();
   await fill(dialog(p2), 'الساحة / الولاية', 'Dallas TX');
   await dialog(p2).getByRole('button', { name: 'حفظ', exact: true }).click();
-  await expect(p2.getByText('تعارض في التعديل')).toBeVisible();
+  await expect(p2.getByRole('heading', { name: 'تعارض في التعديل' })).toBeVisible();
   const o = (await getOrder()) as unknown as { yardLocation: string };
   expect(o.yardLocation).toBe('Houston TX');
   await other.close();

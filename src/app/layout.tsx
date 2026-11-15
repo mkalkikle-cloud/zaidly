@@ -8,8 +8,8 @@ import './globals.css';
 import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
-  title: 'فورزا كارز — نظام الإدارة',
-  description: 'نظام إدارة استيراد السيارات — فورزا كارز',
+  title: 'كارز LY — نظام الإدارة',
+  description: 'نظام إدارة استيراد السيارات — كارز LY',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 

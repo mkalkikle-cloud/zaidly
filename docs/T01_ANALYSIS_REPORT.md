@@ -1,5 +1,5 @@
 # T01 — Analysis & Design Report
-**Project:** Forza Cars Management System (فورزا كارز) — Car Import ERP
+**Project:** Cars LY Management System (كارز LY) — Car Import ERP
 **Status:** Awaiting owner approval
 **Sources:** `forza_cars_system_prompt.md` (master prompt), `car_import_system.xlsx` (7 sheets: لوحة التحكم، السيارات، الشحنات، العملاء، المدفوعات، المصاريف، الإعدادات)
 
