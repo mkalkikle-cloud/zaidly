@@ -19,7 +19,7 @@ apt-get install -y ca-certificates curl git openssl iptables-persistent || apt-g
 
 # Docker Engine + Compose plugin
 if ! command -v docker >/dev/null 2>&1; then curl -fsSL https://get.docker.com | sh; fi
-systemctl enable --now docker
+systemctl enable --now docker 2>/dev/null || service docker start 2>/dev/null || true
 
 # Oracle's Ubuntu images only allow SSH in iptables; open HTTP/HTTPS.
 for p in 80 443; do
@@ -30,7 +30,7 @@ command -v netfilter-persistent >/dev/null && netfilter-persistent save || true
 
 # 4 GB swap as a safety net for the build and PDF rendering.
 if ! swapon --show | grep -q /swapfile; then
-  fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  { fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile; } || echo "swap not available, continuing"
   grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 

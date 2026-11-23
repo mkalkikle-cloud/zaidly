@@ -28,6 +28,7 @@ services:
   app:
     build: .
     image: zaidly-app:latest
+    pull_policy: build
     restart: unless-stopped
     command: ["web"]
     env_file: .env
@@ -39,7 +40,9 @@ services:
     networks: [internal, web]
 
   worker:
+    build: .
     image: zaidly-app:latest
+    pull_policy: build
     restart: unless-stopped
     command: ["worker"]
     env_file: .env
