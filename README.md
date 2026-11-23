@@ -61,7 +61,7 @@ npx tsx scripts/perf-check.ts                                            # asser
 
 ## One-click cloud deployment (Render)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=REPO_URL)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mkalkikle-cloud/zaidly)
 
 `render.yaml` provisions PostgreSQL 16, one Docker web service running the app and the scheduled jobs (`/entrypoint.sh all`), a 10 GB persistent disk (`/app/data`) and generated secrets. Region: Frankfurt (closest to Libya). The app URL is taken from `RENDER_EXTERNAL_URL`. The `standard` plan (2 GB) is required: measured peak was 491 MB of 512 MB while rendering PDFs.
 
