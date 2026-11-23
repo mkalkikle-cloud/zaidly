@@ -37,7 +37,7 @@ function stampName(kind: string) {
   const d = new Date();
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tripoli', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d);
   const g = (k: string) => p.find((x) => x.type === k)?.value ?? '00';
-  return `carsly-${kind.toLowerCase()}-${g('year')}${g('month')}${g('day')}-${g('hour')}${g('minute')}${g('second')}-${d.getMilliseconds()}.tar.gz`;
+  return `zaidly-${kind.toLowerCase()}-${g('year')}${g('month')}${g('day')}-${g('hour')}${g('minute')}${g('second')}-${d.getMilliseconds()}.tar.gz`;
 }
 
 /** Full backup: pg_dump (custom format) + uploaded files, compressed into one timestamped archive. */

@@ -5,6 +5,7 @@ import { publicTracking, rateLimit } from '@/services/tracking.service';
 import { formatDate, formatDateTime } from '@/domain/dates';
 import { formatMoney, type Currency } from '@/domain/money';
 import { TrackGallery } from './gallery';
+import { toWhatsAppNumber } from '@/domain/phone';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,7 +94,7 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
       )}
       <section className="grid grid-cols-2 gap-2">
         {t.contact.phones[0] && <a href={`tel:${t.contact.phones[0]}`} className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 p-3 font-semibold text-white"><Phone className="h-5 w-5" />اتصل بنا</a>}
-        {t.contact.whatsapp && <a href={`https://wa.me/${t.contact.whatsapp}?text=${encodeURIComponent(`استفسار عن سيارتي VIN ${t.car.vin}`)}`} className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 p-3 font-semibold text-white"><MessageCircle className="h-5 w-5" />واتساب</a>}
+        {t.contact.whatsapp && <a href={`https://wa.me/${toWhatsAppNumber(t.contact.whatsapp)}?text=${encodeURIComponent(`استفسار عن سيارتي VIN ${t.car.vin}`)}`} className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 p-3 font-semibold text-white"><MessageCircle className="h-5 w-5" />واتساب</a>}
       </section>
     </main>
   );

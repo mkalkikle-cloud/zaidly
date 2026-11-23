@@ -1,4 +1,4 @@
-# ACCOUNTING_RULES.md — Cars LY (كارز LY)
+# ACCOUNTING_RULES.md — +LY (زايدلي)
 
 How every business event becomes double-entry journal entries. This is the reference for auditors and for anyone changing the code in `src/services/ledger/projections.ts` and `src/services/accounting/engine.ts`.
 

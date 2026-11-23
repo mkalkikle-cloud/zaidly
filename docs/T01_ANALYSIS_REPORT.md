@@ -1,5 +1,5 @@
 # T01 — Analysis & Design Report
-**Project:** Cars LY Management System (كارز LY) — Car Import ERP
+**Project:** +LY Management System (زايدلي) — Car Import ERP
 **Status:** Awaiting owner approval
 **Sources:** `forza_cars_system_prompt.md` (master prompt), `car_import_system.xlsx` (7 sheets: لوحة التحكم، السيارات، الشحنات، العملاء، المدفوعات، المصاريف، الإعدادات)
 
@@ -45,7 +45,7 @@ The workbook was read cell by cell (formulas, not cached values). Findings:
 
 | Col | Header | New field / source | Type | Rule |
 |---|---|---|---|---|
-| A | م | `orders.order_no` | text, unique | `CL-YYYY-NNNN`, gapless per year (D-10) |
+| A | م | `orders.order_no` | text, unique | `ZL-YYYY-NNNN`, gapless per year (D-10) |
 | B | تاريخ الشراء | `orders.purchase_date` | date (business date) | required |
 | C | المزاد | `orders.auction_id` → `lookup_items(type=AUCTION)` | FK | Copart, IAA seeded |
 | D | رقم اللوت | `orders.lot_no` | text | required; unique per (auction, lot) among active orders |

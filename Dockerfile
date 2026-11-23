@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Cars LY (كارز LY) — one image for the web app and the background worker.
+# +LY (زايدلي) — one image for the web app and the background worker.
 FROM node:22-bookworm-slim AS base
 ENV TZ=Africa/Tripoli \
     NEXT_TELEMETRY_DISABLED=1 \
@@ -36,8 +36,8 @@ COPY --from=build --chown=node:node /app/prisma ./prisma
 COPY --from=build --chown=node:node /app/src ./src
 COPY --chown=node:node docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh && mkdir -p /app/storage /app/backups && chown -R node:node /app/storage /app/backups
-USER node
+# The entrypoint starts as root only to fix ownership of mounted volumes/disks, then drops to the unprivileged "node" user.
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD curl -fsS http://localhost:3000/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 CMD curl -fsS http://localhost:${PORT:-3000}/api/health || exit 1
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["web"]

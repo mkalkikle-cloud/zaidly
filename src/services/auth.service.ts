@@ -214,7 +214,7 @@ export async function beginTotpEnrollment(actor: Actor): Promise<{ secret: strin
   if (!actor.isAdmin) throw new AppError('TOTP_ADMIN_ONLY', 'التحقق الثنائي متاح لحسابات المدراء.', 403);
   const secret = authenticator.generateSecret(20);
   await prisma.user.update({ where: { id: actor.userId }, data: { totpSecretEnc: encrypt(secret), totpEnabled: false } });
-  return { secret, otpauth: authenticator.keyuri(actor.username, 'Cars LY', secret) };
+  return { secret, otpauth: authenticator.keyuri(actor.username, '+LY', secret) };
 }
 
 export async function confirmTotpEnrollment(actor: Actor, code: string): Promise<void> {

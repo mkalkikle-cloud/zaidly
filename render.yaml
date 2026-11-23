@@ -1,0 +1,52 @@
+# One-click cloud deployment of +LY (زايدلي) on Render.
+# "Deploy to Render" (README) creates everything below from this file:
+#   - a PostgreSQL 16 database (16 = same major version as the pg_dump inside the image)
+#   - one Docker web service running the app AND the scheduled jobs (backups 02:00 Tripoli, alerts)
+#   - a persistent disk for uploaded photos/receipts and backup files
+#   - random SESSION_SECRET and ENCRYPTION_KEY (base64, 256-bit), generated once at creation
+# The public address (https://<name>.onrender.com) is picked up automatically; a custom domain can be added later.
+databases:
+  - name: zaidly-db
+    databaseName: zaidly
+    user: zaidly
+    plan: basic-256mb
+    postgresMajorVersion: "16"
+    region: frankfurt
+    ipAllowList: [] # reachable only from services inside this Render account
+
+services:
+  - type: web
+    name: zaidly
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: /entrypoint.sh all
+    plan: standard # 2 GB RAM: Next.js + Chromium (PDFs) + scheduled jobs in one container
+    region: frankfurt
+    numInstances: 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: zaidly-data
+      mountPath: /app/data
+      sizeGB: 10
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zaidly-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: PORT
+        value: "10000"
+      - key: STORAGE_DRIVER
+        value: local
+      - key: STORAGE_LOCAL_PATH
+        value: /app/data/storage
+      - key: BACKUP_PATH
+        value: /app/data/backups
+      - key: SESSION_IDLE_MINUTES
+        value: "60"
+      - key: DEMO_MODE
+        value: "false"

@@ -1,4 +1,4 @@
-# DATA_MODEL.md — Cars LY (كارز LY)
+# DATA_MODEL.md — +LY (زايدلي)
 
 PostgreSQL 16 via Prisma. Generated from `prisma/schema.prisma` by `scripts/gen-data-model.py`; do not edit by hand.
 

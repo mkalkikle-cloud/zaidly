@@ -1,3 +1,4 @@
+import { toWhatsAppNumber } from '@/domain/phone';
 import QRCode from 'qrcode';
 import { createHmac } from 'node:crypto';
 import { prisma } from '@/lib/db';
@@ -50,7 +51,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0} th,td{border:1px solid #
 .qr{display:flex;align-items:center;gap:8px;margin-top:6px} .qr img{width:80px;height:80px}
 </style></head><body>
 ${opts.reprint ? '<div class="stamp">نسخة</div>' : ''}${opts.cancelled ? '<div class="stamp">ملغاة</div>' : ''}
-<div class="hdr"><div class="co" style="display:flex;gap:10px;align-items:center">${logo ? `<img src="${logo}" style="height:60px">` : ''}<div><h1>${esc(c.nameAr)}</h1><p>${esc(c.nameEn)}</p><p>${esc(c.address)}</p><p class="num">${esc(c.phones.join(' · '))}</p></div></div>
+<div class="hdr"><div class="co" style="display:flex;gap:10px;align-items:center">${logo ? `<img src="${logo}" style="height:60px">` : ''}<div><h1>${esc(c.nameAr)}</h1><p><bdi dir="ltr">${esc(c.nameEn)}</bdi></p><p>${esc(c.address)}</p><p class="num">${esc(c.phones.join(' · '))}</p></div></div>
 <div class="doc"><h2>${esc(title)}</h2>${docNo ? `<div class="no">${esc(docNo)}</div>` : ''}<div class="num">${formatDate(todayTripoli())}</div>${opts.reprint ? '<div style="color:#b91c1c;font-weight:700">نسخة</div>' : ''}</div></div>
 ${body}
 ${qr ? `<div class="qr"><img src="${qr}"><div>امسح الرمز لمتابعة سيارتك<br><span class="num" style="font-size:9px">${esc(opts.qr)}</span></div></div>` : ''}
@@ -198,8 +199,7 @@ export function verifyDocLink(d: string): { kind: string; id: string } | null {
 }
 
 export function whatsappLink(phone: string | null | undefined, text: string) {
-  const p = (phone ?? '').replace(/\D/g, '');
-  return `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${toWhatsAppNumber(phone)}?text=${encodeURIComponent(text)}`;
 }
 
 export { formatDateTime };

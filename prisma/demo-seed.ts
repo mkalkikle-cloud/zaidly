@@ -211,7 +211,7 @@ async function main() {
       if (left > 0) await createPayment(admin, { customerId: s.customerId, orderId: s.id, businessDate: addDays(s.date, 5), amount: left.toFixed(2), currency: o.dealCurrency, cashAccountId: o.dealCurrency === 'USD' ? usdBox : lydBox, exchangeRate: '6.5' });
       if (addDays(s.date, 6) <= today) {
         await changeStatus(admin, s.id, { statusId: st('READY'), businessAt: at(addDays(s.date, 5), 11), visibleToCustomer: true });
-        await changeStatus(admin, s.id, { statusId: st('DELIVERED'), businessAt: at(addDays(s.date, 6), 12), visibleToCustomer: true, locationText: 'معرض كارز LY - طرابلس' });
+        await changeStatus(admin, s.id, { statusId: st('DELIVERED'), businessAt: at(addDays(s.date, 6), 12), visibleToCustomer: true, locationText: 'معرض زايدلي - طرابلس' });
       }
     } else if (fineTypes[0]) {
       await createFine(admin, { orderId: s.id, fineTypeId: fineTypes[0].id, businessDate: addDays(s.date, 2), amount: '150', currency: 'USD', exchangeRate: '6.5', chargedTo: i % 2 ? 'CUSTOMER' : 'COMPANY', settlement: 'CASH', cashAccountId: usdBox, note: 'رسوم تأخير استلام من الميناء' });

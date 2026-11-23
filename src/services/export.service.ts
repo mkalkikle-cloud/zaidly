@@ -10,7 +10,7 @@ export interface SheetSpec {
 /** RTL Excel workbook with Arabic headers, frozen header row, money number formats. */
 export async function buildWorkbook(sheets: SheetSpec[]): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Cars LY';
+  wb.creator = '+LY';
   wb.created = new Date();
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: true, state: 'frozen', ySplit: s.title ? 2 : 1 }] });

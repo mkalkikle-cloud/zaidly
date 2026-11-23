@@ -1,7 +1,7 @@
-# Cars LY (كارز LY) — production stack: PostgreSQL 16 + web app + worker + Caddy (automatic HTTPS).
+# +LY (زايدلي) — production stack: PostgreSQL 16 + web app + worker + Caddy (automatic HTTPS).
 #   cp .env.example .env   # fill every CHANGE_ME
 #   docker compose up -d --build
-name: carsly
+name: zaidly
 services:
   db:
     image: postgres:16-bookworm
@@ -27,7 +27,7 @@ services:
 
   app:
     build: .
-    image: carsly-app:latest
+    image: zaidly-app:latest
     restart: unless-stopped
     command: ["web"]
     env_file: .env
@@ -39,7 +39,7 @@ services:
     networks: [internal, web]
 
   worker:
-    image: carsly-app:latest
+    image: zaidly-app:latest
     restart: unless-stopped
     command: ["worker"]
     env_file: .env

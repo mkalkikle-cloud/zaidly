@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <aside className={cn('fixed inset-y-0 right-0 z-40 w-64 overflow-y-auto border-l bg-slate-900 text-slate-100 transition-transform lg:static lg:translate-x-0', open ? 'translate-x-0' : 'translate-x-full')}>
         <div className="flex items-center justify-between p-4">
-          <Link href="/dashboard" className="text-lg font-bold">كارز LY</Link>
+          <Link href="/dashboard" className="text-lg font-bold">زايدلي</Link>
           <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="إغلاق القائمة"><X className="h-5 w-5" /></button>
         </div>
         <nav className="space-y-4 px-2 pb-6">

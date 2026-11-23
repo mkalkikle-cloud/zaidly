@@ -30,7 +30,7 @@ for m, body in models.items():
         if '@db.Decimal(18, 6)' in line: t = 'rate18_6'
         attrs[m].append((t, name, key))
 core = ['Order', 'Container', 'Customer', 'Supplier', 'Payment', 'OrderCostEntry', 'ContainerAllocation', 'JournalEntry', 'JournalLine', 'Account', 'CashAccount']
-out = ['# DATA_MODEL.md — Cars LY (كارز LY)', '',
+out = ['# DATA_MODEL.md — +LY (زايدلي)', '',
        'PostgreSQL 16 via Prisma. Generated from `prisma/schema.prisma` by `scripts/gen-data-model.py`; do not edit by hand.', '',
        '## Conventions', '',
        '- Primary keys are UUID v7 (time-ordered) unless noted; `audit_logs` uses a bigint sequence.',

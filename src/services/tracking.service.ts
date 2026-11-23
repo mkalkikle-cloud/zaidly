@@ -92,7 +92,7 @@ export async function publicTracking(token: string, meta: { ip: string | null; u
     stages: o.status.category === 'CANCELLED' ? [] : STAGES.map((s) => { const i = CAT_ORDER.indexOf(s.cats[0]!); return { key: s.key, labelAr: s.labelAr, done: i < curIdx, current: i === curIdx }; }),
     money,
     photos: photos.map((p) => ({ id: p.id, stage: p.stage, isMain: p.isMain })),
-    contact: { phones: company?.phones ?? [], whatsapp: company?.whatsapp ?? '', nameAr: company?.nameAr ?? 'كارز LY' },
+    contact: { phones: company?.phones ?? [], whatsapp: company?.whatsapp ?? '', nameAr: company?.nameAr ?? 'زايدلي' },
   };
 }
 
@@ -149,7 +149,7 @@ export async function shareTracking(actor: Actor, orderId: string) {
   const { trackingUrl, whatsappLink } = await import('./pdf/documents.service');
   const url = trackingUrl(o.trackingToken);
   await audit(prisma, actor, { action: 'TRACKING_LINK', module: 'TRACKING', entityType: 'Order', entityId: orderId, descriptionAr: `إرسال رابط التتبع للعميل — ${o.orderNo}` });
-  return { url, whatsapp: whatsappLink(o.customer?.phone1, `مرحباً ${o.customer?.name ?? ''}،\nيمكنك متابعة سيارتك (VIN ${o.vin}) من كارز LY عبر الرابط:\n${url}`) };
+  return { url, whatsapp: whatsappLink(o.customer?.phone1, `مرحباً ${o.customer?.name ?? ''}،\nيمكنك متابعة سيارتك (VIN ${o.vin}) من زايدلي عبر الرابط:\n${url}`) };
 }
 
 export { CAR_STATUSES };
