@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { toWhatsAppNumber } from '@/domain/phone';
 import QRCode from 'qrcode';
 import { createHmac } from 'node:crypto';
@@ -18,14 +20,27 @@ interface Company { nameAr: string; nameEn: string; address: string; phones: str
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-async function company(): Promise<{ c: Company; logo: string | null }> {
+let brandLogo: string | null | undefined;
+/** Built-in brand logo (public/brand/logo-ar-color.png) used when no custom logo was uploaded in Settings. */
+async function defaultLogo(): Promise<string | null> {
+  if (brandLogo === undefined) {
+    try {
+      brandLogo = `data:image/png;base64,${(await readFile(join(process.cwd(), 'public', 'brand', 'logo-ar-color.png'))).toString('base64')}`;
+    } catch {
+      brandLogo = null;
+    }
+  }
+  return brandLogo;
+}
+
+async function company(): Promise<{ c: Company; logo: string | null; builtIn: boolean }> {
   const c = await getSetting<Company>('company.profile');
-  let logo: string | null = null;
   if (c.logoFileId) {
     const f = await prisma.storedFile.findUnique({ where: { id: c.logoFileId } });
-    if (f) logo = `data:${f.mime};base64,${(await storage().get(f.storageKey)).toString('base64')}`;
+    if (f) return { c, logo: `data:${f.mime};base64,${(await storage().get(f.storageKey)).toString('base64')}`, builtIn: false };
   }
-  return { c, logo };
+  const logo = await defaultLogo();
+  return { c, logo, builtIn: logo !== null };
 }
 
 export function trackingUrl(token: string) {
@@ -33,13 +48,13 @@ export function trackingUrl(token: string) {
 }
 
 async function shell(title: string, docNo: string | null, body: string, opts: { reprint?: boolean; cancelled?: boolean; qr?: string | null } = {}) {
-  const { c, logo } = await company();
+  const { c, logo, builtIn } = await company();
   const qr = opts.qr ? await QRCode.toDataURL(opts.qr, { margin: 0, width: 110 }) : null;
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
 ${fontFaces()}
 *{box-sizing:border-box} body{font-family:'Cairo',sans-serif;font-size:11px;color:#111;margin:0}
-.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #b91c1c;padding-bottom:8px;margin-bottom:10px}
-.co h1{margin:0;font-size:20px;color:#b91c1c} .co p{margin:1px 0;color:#444}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #485DDA;padding-bottom:8px;margin-bottom:10px}
+.co h1{margin:0;font-size:20px;color:#485DDA} .co p{margin:1px 0;color:#444}
 .doc{text-align:left} .doc h2{margin:0;font-size:16px} .doc .no{font-size:13px;font-weight:700;direction:ltr;unicode-bidi:isolate}
 table{width:100%;border-collapse:collapse;margin:6px 0} th,td{border:1px solid #ccc;padding:4px 6px;text-align:right;vertical-align:top} th{background:#f3f4f6}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -51,8 +66,8 @@ table{width:100%;border-collapse:collapse;margin:6px 0} th,td{border:1px solid #
 .qr{display:flex;align-items:center;gap:8px;margin-top:6px} .qr img{width:80px;height:80px}
 </style></head><body>
 ${opts.reprint ? '<div class="stamp">نسخة</div>' : ''}${opts.cancelled ? '<div class="stamp">ملغاة</div>' : ''}
-<div class="hdr"><div class="co" style="display:flex;gap:10px;align-items:center">${logo ? `<img src="${logo}" style="height:60px">` : ''}<div><h1>${esc(c.nameAr)}</h1><p><bdi dir="ltr">${esc(c.nameEn)}</bdi></p><p>${esc(c.address)}</p><p class="num">${esc(c.phones.join(' · '))}</p></div></div>
-<div class="doc"><h2>${esc(title)}</h2>${docNo ? `<div class="no">${esc(docNo)}</div>` : ''}<div class="num">${formatDate(todayTripoli())}</div>${opts.reprint ? '<div style="color:#b91c1c;font-weight:700">نسخة</div>' : ''}</div></div>
+<div class="hdr"><div class="co" style="display:flex;gap:10px;align-items:center">${logo ? `<img src="${logo}" style="height:${builtIn ? 72 : 60}px">` : ''}<div>${builtIn ? '' : `<h1>${esc(c.nameAr)}</h1>`}<p><bdi dir="ltr">${esc(c.nameEn)}</bdi></p><p>${esc(c.address)}</p><p class="num">${esc(c.phones.join(' · '))}</p></div></div>
+<div class="doc"><h2>${esc(title)}</h2>${docNo ? `<div class="no">${esc(docNo)}</div>` : ''}<div class="num">${formatDate(todayTripoli())}</div>${opts.reprint ? '<div style="color:#485DDA;font-weight:700">نسخة</div>' : ''}</div></div>
 ${body}
 ${qr ? `<div class="qr"><img src="${qr}"><div>امسح الرمز لمتابعة سيارتك<br><span class="num" style="font-size:9px">${esc(opts.qr)}</span></div></div>` : ''}
 <div class="foot">${esc(c.footerText)}</div></body></html>`;

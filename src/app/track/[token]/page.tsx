@@ -22,10 +22,11 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
   if (!t) notFound();
   const cur = t.money?.currency as Currency | undefined;
   return (
-    <main className="mx-auto max-w-lg space-y-3 p-3 pb-10">
-      <header className="rounded-xl bg-gradient-to-l from-red-800 to-slate-900 p-4 text-white">
-        <p className="text-lg font-bold">{t.contact.nameAr}</p>
-        <p className="text-sm opacity-90">{t.customerName ? `مرحباً ${t.customerName}` : 'تتبع السيارة'}</p>
+    <main className="brand-bg mx-auto min-h-screen max-w-lg space-y-3 p-3 pb-10">
+      <header className="flex items-center justify-between gap-3 rounded-xl border-b-4 border-brand-yellow bg-brand-blue p-4 text-white">
+        <div><p className="text-lg font-bold">{t.customerName ? `مرحباً ${t.customerName}` : 'تتبع السيارة'}</p><p className="text-sm opacity-90">{t.contact.nameAr}</p></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-ar-white.png" alt={t.contact.nameAr} className="h-14 w-auto" />
       </header>
       <TrackGallery token={t.token} photos={t.photos} />
       <section className="rounded-xl bg-white p-4 shadow-sm">
@@ -39,14 +40,14 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
       </section>
       <section className="rounded-xl bg-white p-4 shadow-sm">
         <p className="text-xs text-slate-500">الحالة الحالية</p>
-        <p className="text-lg font-bold text-red-800">{t.status.nameAr}</p>
+        <p className="text-lg font-bold text-brand-blue">{t.status.nameAr}</p>
         {t.status.location && <p className="flex items-center gap-1 text-sm"><MapPin className="h-4 w-4" />{t.status.location}</p>}
         {t.stages.length > 0 && (
           <ol className="mt-4 flex items-start justify-between">
             {t.stages.map((s) => (
               <li key={s.key} className="flex flex-1 flex-col items-center text-center">
-                <span className={`h-4 w-4 rounded-full border-2 ${s.done ? 'border-emerald-600 bg-emerald-600' : s.current ? 'border-red-700 bg-red-700 ring-4 ring-red-200' : 'border-slate-300 bg-white'}`} />
-                <span className={`mt-1 text-[10px] leading-tight ${s.current ? 'font-bold text-red-800' : 'text-slate-600'}`}>{s.labelAr}</span>
+                <span className={`h-4 w-4 rounded-full border-2 ${s.done ? 'border-emerald-600 bg-emerald-600' : s.current ? 'border-brand-blue bg-brand-blue ring-4 ring-brand-yellow/60' : 'border-slate-300 bg-white'}`} />
+                <span className={`mt-1 text-[10px] leading-tight ${s.current ? 'font-bold text-brand-blue' : 'text-slate-600'}`}>{s.labelAr}</span>
               </li>
             ))}
           </ol>
@@ -82,7 +83,7 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
           <ol className="relative space-y-3 border-r-2 border-slate-200 pr-4">
             {[...t.timeline].reverse().map((s, i) => (
               <li key={i} className="relative">
-                <span className={`absolute -right-[23px] top-1 h-3 w-3 rounded-full ${i === 0 ? 'bg-red-700' : 'bg-slate-400'}`} />
+                <span className={`absolute -right-[23px] top-1 h-3 w-3 rounded-full ${i === 0 ? 'bg-brand-blue' : 'bg-slate-400'}`} />
                 <p className="font-semibold">{s.nameAr}</p>
                 <p className="num text-xs text-slate-500">{formatDateTime(new Date(s.at))}</p>
                 {s.location && <p className="text-xs">{s.location}</p>}
@@ -93,7 +94,7 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
         </section>
       )}
       <section className="grid grid-cols-2 gap-2">
-        {t.contact.phones[0] && <a href={`tel:${t.contact.phones[0]}`} className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 p-3 font-semibold text-white"><Phone className="h-5 w-5" />اتصل بنا</a>}
+        {t.contact.phones[0] && <a href={`tel:${t.contact.phones[0]}`} className="flex items-center justify-center gap-2 rounded-xl bg-brand-blue p-3 font-semibold text-white"><Phone className="h-5 w-5" />اتصل بنا</a>}
         {t.contact.whatsapp && <a href={`https://wa.me/${toWhatsAppNumber(t.contact.whatsapp)}?text=${encodeURIComponent(`استفسار عن سيارتي VIN ${t.car.vin}`)}`} className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 p-3 font-semibold text-white"><MessageCircle className="h-5 w-5" />واتساب</a>}
       </section>
     </main>

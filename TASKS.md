@@ -39,3 +39,4 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 | Date | Change |
 |---|---|
 | 23/11/2026 | Final name «زايدلي» / +LY, order prefix `ZL`, company phones as defaults (D-33). One-click Render deployment `render.yaml`, verified in a simulated Render container (D-37). WhatsApp number normalisation (D-38). «+LY» direction fix in PDFs (D-39). 123 unit/integration + 11 e2e tests green. |
+| 23/11/2026 | Visual identity applied (D-40): brand colours, login background photo, blue sidebar with logo, symbol watermark, logo on PDFs and tracking page, favicon. 123 + 11 tests green; verified in the production container. |

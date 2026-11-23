@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element -- static brand logos in /public, no optimisation needed */
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -28,9 +29,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const groups = Object.keys(NAV_GROUPS);
   return (
     <div className="flex min-h-screen">
-      <aside className={cn('fixed inset-y-0 right-0 z-40 w-64 overflow-y-auto border-l bg-slate-900 text-slate-100 transition-transform lg:static lg:translate-x-0', open ? 'translate-x-0' : 'translate-x-full')}>
+      <aside className={cn('fixed inset-y-0 right-0 z-40 w-64 overflow-y-auto border-l border-brand-blue-dark bg-brand-blue text-white transition-transform lg:static lg:translate-x-0', open ? 'translate-x-0' : 'translate-x-full')}>
         <div className="flex items-center justify-between p-4">
-          <Link href="/dashboard" className="text-lg font-bold">زايدلي</Link>
+          <Link href="/dashboard" aria-label="زايدلي — الرئيسية"><img src="/brand/logo-ar-white.png" alt="زايدلي" className="h-[4.5rem] w-auto" /></Link>
           <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="إغلاق القائمة"><X className="h-5 w-5" /></button>
         </div>
         <nav className="space-y-4 px-2 pb-6">
@@ -39,11 +40,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             if (!gi.length) return null;
             return (
               <div key={g}>
-                {NAV_GROUPS[g] && <p className="px-3 pb-1 text-xs text-slate-400">{NAV_GROUPS[g]}</p>}
+                {NAV_GROUPS[g] && <p className="px-3 pb-1 text-xs text-white/70">{NAV_GROUPS[g]}</p>}
                 {gi.map((i) => {
                   const active = pathname === i.href || pathname.startsWith(i.href + '/');
                   return (
-                    <Link key={i.href} href={i.href} className={cn('flex items-center gap-2 rounded-md px-3 py-2 text-sm', active ? 'bg-primary text-white' : 'hover:bg-slate-800')}>
+                    <Link key={i.href} href={i.href} className={cn('flex items-center gap-2 rounded-md px-3 py-2 text-sm', active ? 'bg-brand-yellow font-semibold text-brand-navy' : 'hover:bg-white/10')}>
                       <Icon name={i.icon} className="h-4 w-4" />{i.label}
                     </Link>
                   );
@@ -55,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-white/95 px-4 backdrop-blur">
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="فتح القائمة"><Menu className="h-5 w-5" /></button>
           <div className="flex-1" />
           <NotificationBell />
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <WifiOff className="h-4 w-4" /> لا يوجد اتصال بالإنترنت. لن يتم فقدان ما تكتبه — سيتم الحفظ عند عودة الاتصال وإعادة المحاولة.
           </div>
         )}
-        <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
+        <main className="brand-bg min-w-0 flex-1 p-4 lg:p-6">{children}</main>
         <ConflictHost />
       </div>
     </div>

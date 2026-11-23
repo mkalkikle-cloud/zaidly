@@ -12,10 +12,11 @@ export default function TrackLookupPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   return (
-    <main className="mx-auto max-w-md p-4">
-      <div className="mb-4 rounded-xl bg-gradient-to-l from-red-800 to-slate-900 p-5 text-white">
-        <p className="text-2xl font-bold">زايدلي</p>
-        <p className="text-sm opacity-90">تتبع سيارتك من المزاد حتى الاستلام</p>
+    <main className="brand-bg mx-auto min-h-screen max-w-md p-4">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border-b-4 border-brand-yellow bg-brand-blue p-5 text-white">
+        <div><p className="text-xl font-bold">تتبع سيارتك</p><p className="text-sm opacity-90">من المزاد حتى الاستلام</p></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-ar-white.png" alt="زايدلي" className="h-16 w-auto" />
       </div>
       <form className="space-y-4 rounded-xl bg-white p-5 shadow" onSubmit={async (e) => {
         e.preventDefault();

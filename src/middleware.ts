@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = [/^\/login/, /^\/setup/, /^\/track/, /^\/api\/auth\//, /^\/api\/track/, /^\/api\/health/, /^\/_next\//, /^\/favicon/, /^\/robots\.txt/, /^\/api\/internal\//];
+const PUBLIC = [/^\/login/, /^\/setup/, /^\/track/, /^\/api\/auth\//, /^\/api\/track/, /^\/api\/health/, /^\/_next\//, /^\/favicon/, /^\/brand\//, /^\/icon\.png/, /^\/apple-icon\.png/, /^\/robots\.txt/, /^\/api\/internal\//];
 
 export function middleware(req: NextRequest) {
   const host = (req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '').split(':')[0];
@@ -9,7 +9,7 @@ export function middleware(req: NextRequest) {
 
   // Customer tracking domain only serves the tracking page (never the staff app).
   if (trackDomain && host === trackDomain) {
-    if (pathname.startsWith('/_next') || pathname.startsWith('/api/track') || pathname.startsWith('/track') || pathname === '/robots.txt') return NextResponse.next();
+    if (pathname.startsWith('/_next') || pathname.startsWith('/brand/') || pathname.startsWith('/api/track') || pathname.startsWith('/track') || pathname === '/robots.txt') return NextResponse.next();
     const url = req.nextUrl.clone();
     url.pathname = pathname === '/' ? '/track' : `/track${pathname}`;
     return NextResponse.rewrite(url);

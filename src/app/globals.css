@@ -4,11 +4,11 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 230 45% 97%; /* soft brand-tinted page */
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --primary: 0 72% 42%;
+    --primary: 231 66% 57%; /* brand blue #485DDA */
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
@@ -20,11 +20,13 @@
     --destructive-foreground: 0 0% 100%;
     --border: 214 32% 89%;
     --input: 214 32% 85%;
-    --ring: 0 72% 42%;
+    --ring: 231 66% 57%;
     --radius: 0.5rem;
   }
   * { @apply border-border; }
   html { direction: rtl; }
   body { @apply bg-background text-foreground antialiased; font-family: 'Cairo', Tahoma, sans-serif; }
+  /* Brand background: the yellow +LY symbol as a faint fixed watermark (identity file, Nov 2026). */
+  .brand-bg { background-color: hsl(var(--background)); background-image: url('/brand/watermark.png'); background-repeat: no-repeat; background-attachment: fixed; background-position: left 2rem bottom 2rem; background-size: min(46vw, 620px) auto; }
   .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 }

@@ -51,11 +51,11 @@ export function DashboardClient({ name, initial, charts, showProfit }: { name: s
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2"><CardContent className="p-4">
           <p className="mb-2 font-bold">المبيعات {showProfit && 'والأرباح'} الشهرية ($ — حسب تاريخ البيع)</p>
-          <div className="h-64" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={charts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Legend /><Bar dataKey="sales" name="المبيعات" fill="#1e3a8a" />{showProfit && <Bar dataKey="profit" name="الربح" fill="#059669" />}</BarChart></ResponsiveContainer></div>
+          <div className="h-64" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={charts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Legend /><Bar dataKey="sales" name="المبيعات" fill="#485DDA" />{showProfit && <Bar dataKey="profit" name="الربح" fill="#059669" />}</BarChart></ResponsiveContainer></div>
         </CardContent></Card>
         <Card><CardContent className="p-4">
           <p className="mb-2 font-bold">سيارات مباعة شهرياً</p>
-          <div className="h-64" dir="ltr"><ResponsiveContainer width="100%" height="100%"><LineChart data={charts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} /><Tooltip /><Line dataKey="cars" name="سيارات" stroke="#b45309" strokeWidth={2} /></LineChart></ResponsiveContainer></div>
+          <div className="h-64" dir="ltr"><ResponsiveContainer width="100%" height="100%"><LineChart data={charts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} /><Tooltip /><Line dataKey="cars" name="سيارات" stroke="#E0A800" strokeWidth={2} /></LineChart></ResponsiveContainer></div>
         </CardContent></Card>
       </div>
 
