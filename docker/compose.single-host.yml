@@ -1,0 +1,8 @@
+# Overlay for a single server with one address (used by scripts/install-server.sh).
+#   docker compose -f docker-compose.yml -f docker/compose.single-host.yml up -d --build
+services:
+  caddy:
+    volumes:
+      - ./docker/Caddyfile.single:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config

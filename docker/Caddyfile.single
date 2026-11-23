@@ -1,0 +1,15 @@
+# Single-host mode: one address serves the staff system and the customer tracking page (/track).
+# STAFF_DOMAIN is e.g. 141-147-10-20.sslip.io (a free hostname that resolves to the server IP), or your own domain.
+{$STAFF_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy app:3000 {
+		header_up X-Real-IP {remote_host}
+	}
+}
