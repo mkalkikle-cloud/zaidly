@@ -1370,6 +1370,16 @@ model FileBlob {
   @@map("file_blobs")
 }
 
+/// Server-generated values for hosts configured without them (Vercel): session/encryption secrets and the
+/// last run of the scheduled jobs (D-48). Never exposed through the API.
+model SystemValue {
+  name      String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_values")
+}
+
 model RateLimitHit {
   id     BigInt   @id @default(autoincrement())
   bucket String
