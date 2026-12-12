@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 
 interface Item { id: string; listType: string; labelAr: string; code: string | null; parentId: string | null; sortOrder: number; isActive: boolean; isSystem: boolean; glAccountId: string | null; version: number }
 interface Status { id: string; nameAr: string; category: string; systemKey: string | null; sortOrder: number; isActive: boolean; version: number }
-interface Profile { nameAr: string; nameEn: string; address: string; phones: string[]; whatsapp: string; footerText: string; termsText: string; logoFileId: string | null }
+interface Profile { nameAr: string; nameEn: string; address: string; phones: string[]; whatsapp: string; email?: string; footerText: string; termsText: string; logoFileId: string | null }
 
 export function SettingsClient(p: {
   settings: Record<string, unknown>; rates: Array<{ id: string; effectiveDate: string; rate: string; note: string | null }>; lists: Record<string, Item[]>;
@@ -265,6 +265,7 @@ function Company({ profile }: { profile: Profile }) {
       <Field label="العنوان"><Input value={f.address} disabled={!can} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
       <Field label="أرقام الهاتف (افصل بفاصلة)"><Input dir="ltr" value={f.phonesText} disabled={!can} onChange={(e) => setF({ ...f, phonesText: e.target.value })} /></Field>
       <Field label="رقم واتساب (بالصيغة الدولية، مثال 218912345678)"><Input dir="ltr" value={f.whatsapp} disabled={!can} onChange={(e) => setF({ ...f, whatsapp: e.target.value.replace(/[^\d]/g, '') })} /></Field>
+      <Field label="البريد الإلكتروني (يظهر في الموقع)"><Input dir="ltr" type="email" value={f.email ?? ''} disabled={!can} onChange={(e) => setF({ ...f, email: e.target.value.trim() })} /></Field>
       <Field label="الشعار">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -286,7 +287,7 @@ function Company({ profile }: { profile: Profile }) {
       </Field>
       <Field label="نص التذييل في المستندات" className="md:col-span-2"><Input value={f.footerText} disabled={!can} onChange={(e) => setF({ ...f, footerText: e.target.value })} /></Field>
       <Field label="الشروط والأحكام على الفواتير" className="md:col-span-2"><Textarea value={f.termsText} disabled={!can} onChange={(e) => setF({ ...f, termsText: e.target.value })} /></Field>
-      {can && <div className="md:col-span-2"><Button loading={pending} onClick={() => save('PUT', '/api/settings/values', { key: 'company.profile', value: { nameAr: f.nameAr, nameEn: f.nameEn, address: f.address, phones: f.phonesText.split(/[,،]/).map((x) => x.trim()).filter(Boolean), whatsapp: f.whatsapp, footerText: f.footerText, termsText: f.termsText, logoFileId: f.logoFileId } })}>حفظ بيانات الشركة</Button></div>}
+      {can && <div className="md:col-span-2"><Button loading={pending} onClick={() => save('PUT', '/api/settings/values', { key: 'company.profile', value: { nameAr: f.nameAr, nameEn: f.nameEn, address: f.address, phones: f.phonesText.split(/[,،]/).map((x) => x.trim()).filter(Boolean), whatsapp: f.whatsapp, email: f.email || undefined, footerText: f.footerText, termsText: f.termsText, logoFileId: f.logoFileId } })}>حفظ بيانات الشركة</Button></div>}
     </CardContent></Card>
   );
 }

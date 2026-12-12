@@ -137,6 +137,11 @@ async function unsoldOrderCredit(customerId: string) {
 export async function customerStatement(actor: Actor, customerId: string, from?: IsoDate, to?: IsoDate) {
   requirePermission(actor, 'CUSTOMERS', 'view');
   if (!hasField(actor, 'balance.view')) throw Errors.forbidden('كشف الحساب');
+  return buildCustomerStatement(customerId, from, to);
+}
+
+/** Statement without permission checks — callers must authorise (staff guard above, or the customer's own portal session). */
+export async function buildCustomerStatement(customerId: string, from?: IsoDate, to?: IsoDate) {
   const c = await prisma.customer.findUnique({ where: { id: customerId } });
   if (!c) throw Errors.notFound('العميل');
   const ids = [await accountId(prisma, 'RECEIVABLE'), await accountId(prisma, 'CUSTOMER_DEPOSITS')];

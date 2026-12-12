@@ -23,6 +23,9 @@ export const NAV: NavItem[] = [
   { href: '/accounting', label: 'المحاسبة', icon: 'BookOpen', perm: 'ACCOUNTING:view', group: 'finance' },
   { href: '/reports', label: 'التقارير', icon: 'BarChart3', perm: 'REPORTS:view', group: 'finance' },
   { href: '/balance-sheet', label: 'الميزانية اللحظية', icon: 'Scale', cap: 'balance_sheet.view', group: 'finance' },
+  { href: '/website/requests', label: 'طلبات الموقع', icon: 'Inbox', perm: 'WEBSITE:view', group: 'website' },
+  { href: '/website/listings', label: 'سوق السيارات', icon: 'Store', perm: 'WEBSITE:view', group: 'website' },
+  { href: '/website/pricing', label: 'أسعار الحاسبة', icon: 'Calculator', perm: 'WEBSITE:view', group: 'website' },
   { href: '/settings', label: 'الإعدادات', icon: 'Settings', perm: 'SETTINGS:view', group: 'admin' },
   { href: '/users', label: 'المستخدمون والأدوار', icon: 'UserCog', perm: 'USERS:view', group: 'admin' },
   { href: '/audit', label: 'سجل العمليات', icon: 'History', cap: 'audit.view_full', group: 'admin' },
@@ -30,4 +33,4 @@ export const NAV: NavItem[] = [
   { href: '/backups', label: 'النسخ الاحتياطي', icon: 'DatabaseBackup', cap: 'backup.restore', group: 'admin' },
 ];
 
-export const NAV_GROUPS: Record<string, string> = { main: '', ops: 'العمليات', money: 'المالية', finance: 'الحسابات', admin: 'الإدارة' };
+export const NAV_GROUPS: Record<string, string> = { main: '', ops: 'العمليات', money: 'المالية', finance: 'الحسابات', website: 'الموقع', admin: 'الإدارة' };

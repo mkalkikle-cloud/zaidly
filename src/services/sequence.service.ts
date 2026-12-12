@@ -23,6 +23,7 @@ export const DOC_PREFIX: Record<string, { prefix: string; pad: number }> = {
   JOURNAL: { prefix: 'JV', pad: 6 },
   CUSTOMER: { prefix: 'C', pad: 5 },
   SUPPLIER_PAYMENT: { prefix: 'SP', pad: 5 },
+  WEB_REQUEST: { prefix: 'WR', pad: 5 },
 };
 
 export function formatDocNo(docType: string, year: number, n: number): string {
