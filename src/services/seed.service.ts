@@ -21,7 +21,8 @@ export async function seedBase(db: PrismaClient): Promise<Record<string, number>
       counts.settings = await seedSettings(tx);
       return counts;
     },
-    { timeout: 60000 },
+    // Hundreds of small round trips: allow a slow link (Vercel builds in the US against a database in Frankfurt, D-47).
+    { timeout: 10 * 60_000, maxWait: 60_000 },
   );
 }
 
