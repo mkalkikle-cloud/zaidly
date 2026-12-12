@@ -324,7 +324,7 @@ erDiagram
     }
 ```
 
-## Table catalogue (55 tables)
+## Table catalogue (56 tables)
 
 | Prisma model | Table | Columns |
 |---|---|---|
@@ -379,6 +379,7 @@ erDiagram
 | TrackingView | `tracking_views` | `id`, `orderId`, `via`, `ip`, `userAgent`, `at` |
 | TrackingLookupAttempt | `tracking_lookup_attempts` | `id`, `ip`, `vin`, `success`, `at` |
 | FileBlob | `file_blobs` | `key`, `mime`, `size`, `data`, `createdAt` |
+| SystemValue | `system_values` | `name`, `value`, `updatedAt` |
 | RateLimitHit | `rate_limit_hits` | `id`, `bucket`, `at` |
 | CustomerAccount | `customer_accounts` | `id`, `customerId`, `loginPhone`, `passwordHash`, `isActive`, `failedLoginCount`, `lockedUntil`, `lastLoginAt`, `passwordSetAt`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById` |
 | CustomerSession | `customer_sessions` | `id`, `accountId`, `tokenHash`, `ip`, `userAgent`, `createdAt`, `lastSeenAt`, `expiresAt`, `revokedAt` |
