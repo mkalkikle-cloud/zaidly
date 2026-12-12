@@ -42,7 +42,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => ctx.close());
 
 test('clean install: setup wizard creates the Super Admin; every KPI is zero', async () => {
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page).toHaveURL(/setup/);
   await fill(page, 'الاسم الكامل', 'مدير الاختبار');
   await fill(page, 'اسم المستخدم', 'admin');
@@ -226,6 +226,42 @@ test('open the public tracking link: status visible, no cost or profit', async (
   const html = await p.content();
   for (const secret of ['4,200', '4200', '1,050', 'تكلفة', 'ربح', 'كلفة']) expect(html, `leaked «${secret}»`).not.toContain(secret);
   expect((await p.goto('/track/this-token-does-not-exist-000000'))!.status()).toBe(404);
+  await anon.close();
+});
+
+test('public website: calculator → request reaches the staff; customer portal shows only their own cars (T31)', async ({ browser }) => {
+  const anon = await browser.newContext();
+  const p = await anon.newPage();
+  await p.goto('/');
+  await expect(p.getByRole('heading', { name: /سيارتك من مزادات أمريكا/ })).toBeVisible();
+  await p.goto('/calculator');
+  await expect(p.getByText('$9,590.08')).toBeVisible(); // Copart $6,500 live · Atlanta East · 4 per container (owner list 22/10/2026)
+  await p.locator('#rf-name-CALCULATOR').fill('زائر الاختبار');
+  await p.locator('#rf-phone-CALCULATOR').fill('0920000001');
+  await p.getByRole('button', { name: 'ابعت الطلب' }).click();
+  await expect(p.getByText(/وصلنا طلبك رقم/)).toBeVisible();
+
+  await page.goto('/website/requests');
+  await expect(page.getByText('زائر الاختبار')).toBeVisible();
+
+  // the office gives the customer a website login from the customer page
+  await page.goto('/customers');
+  await page.getByText('سالم الورفلي').first().click();
+  await expect(page).toHaveURL(/\/customers\/[0-9a-f-]+/);
+  await page.getByRole('button', { name: 'إنشاء حساب' }).click();
+  const pw = (await page.getByText(/كلمة السر الجديدة/).locator('span.num').textContent())!.trim();
+  expect(pw).toMatch(/^\d{8}$/);
+
+  await p.goto('/portal');
+  await expect(p).toHaveURL(/portal\/login/);
+  await p.locator('#p-phone').fill('0912345678');
+  await p.locator('#p-pass').fill(pw);
+  await p.getByRole('button', { name: 'دخول' }).click();
+  await expect(p.getByRole('heading', { name: /أهلاً سالم الورفلي/ })).toBeVisible();
+  const html = await p.content();
+  expect(html).toContain(orderNo);
+  // no other customer's cars, no purchase cost or profit (the site menu itself says «حاسبة التكلفة», so check figures)
+  for (const secret of [VINS[1]!, VINS[2]!, '4,200', '4200', 'ربح']) expect(html, `leaked «${secret}»`).not.toContain(secret);
   await anon.close();
 });
 

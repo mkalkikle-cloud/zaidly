@@ -22,7 +22,9 @@ erDiagram
     CONTAINER_ALLOCATIONS }o--|| CONTAINERS : "container"
     CONTAINER_ALLOCATIONS }o--|| ORDERS : "order"
     CONTAINER_STATUS_MAP }o--o| CAR_STATUSES : "carStatus"
+    CUSTOMER_ACCOUNTS }o--|| CUSTOMERS : "customer"
     CUSTOMER_ADJUSTMENTS }o--|| CUSTOMERS : "customer"
+    CUSTOMER_SESSIONS }o--|| CUSTOMER_ACCOUNTS : "account"
     DISCOUNTS }o--|| ORDERS : "order"
     DOMESTIC_SHIPMENTS }o--|| ORDERS : "order"
     EMPLOYEES }o--o| USERS : "user"
@@ -107,6 +109,12 @@ erDiagram
         bool trackingHidePrice
         bool trackingHideBalance
         text internalNotes
+        bool listedForSale
+        money18_4 listingPriceUsd
+        text listingNote
+        enum expertVerdict
+        text expertNote
+        timestamptz listedAt
         int version
         timestamptz createdAt
         timestamptz updatedAt
@@ -316,7 +324,7 @@ erDiagram
     }
 ```
 
-## Table catalogue (51 tables)
+## Table catalogue (54 tables)
 
 | Prisma model | Table | Columns |
 |---|---|---|
@@ -345,7 +353,7 @@ erDiagram
 | CashAccount | `cash_accounts` | `id`, `kind`, `nameAr`, `currency`, `glAccountId`, `bankName`, `iban`, `isActive`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
 | Employee | `employees` | `id`, `userId`, `fullName`, `phone`, `jobTitle`, `hireDate`, `salaryAmount`, `salaryCurrency`, `commissionAmount`, `commissionCurrency`, `isActive`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
 | Container | `containers` | `id`, `containerNo`, `bookingNo`, `shippingLineSupplierId`, `portOfLoadingId`, `portOfArrivalId`, `etd`, `eta`, `statusId`, `totalShippingCost`, `currency`, `exchangeRate`, `amountUsd`, `amountLyd`, `costBusinessDate`, `allocationMethod`, `carCount`, `notes`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
-| Order | `orders` | `id`, `orderNo`, `purchaseDate`, `auctionId`, `lotNo`, `vin`, `vinActive`, `modelYear`, `makeId`, `modelId`, `modelText`, `damageTypeId`, `yardLocation`, `containerId`, `customerId`, `statusId`, `portOfArrivalId`, `dealCurrency`, `salePrice`, `saleRateSnapshot`, `saleStatus`, `saleBusinessDate`, `salesEmployeeId`, `customsMode`, `customsRateSnapshot`, `auctionDeadlineDays`, `kBid`, `lAuctionFees`, `mUsTowing`, `nUsTotal`, `pOceanShare`, `qCif`, `rCustoms`, `sPort`, `tLocal`, `uRepair`, `companyFinesUsd`, `vTotalCost`, `discountsTotal`, `wNet`, `wNetUsd`, `xProfitUsd`, `yMargin`, `customerFines`, `abPaid`, `acRemaining`, `adAuctionDeadline`, `currentLocationText`, `mainPhotoId`, `trackingToken`, `trackingEnabled`, `trackingHidePrice`, `trackingHideBalance`, `internalNotes`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
+| Order | `orders` | `id`, `orderNo`, `purchaseDate`, `auctionId`, `lotNo`, `vin`, `vinActive`, `modelYear`, `makeId`, `modelId`, `modelText`, `damageTypeId`, `yardLocation`, `containerId`, `customerId`, `statusId`, `portOfArrivalId`, `dealCurrency`, `salePrice`, `saleRateSnapshot`, `saleStatus`, `saleBusinessDate`, `salesEmployeeId`, `customsMode`, `customsRateSnapshot`, `auctionDeadlineDays`, `kBid`, `lAuctionFees`, `mUsTowing`, `nUsTotal`, `pOceanShare`, `qCif`, `rCustoms`, `sPort`, `tLocal`, `uRepair`, `companyFinesUsd`, `vTotalCost`, `discountsTotal`, `wNet`, `wNetUsd`, `xProfitUsd`, `yMargin`, `customerFines`, `abPaid`, `acRemaining`, `adAuctionDeadline`, `currentLocationText`, `mainPhotoId`, `trackingToken`, `trackingEnabled`, `trackingHidePrice`, `trackingHideBalance`, `internalNotes`, `listedForSale`, `listingPriceUsd`, `listingNote`, `expertVerdict`, `expertNote`, `listedAt`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
 | OrderCostEntry | `order_cost_entries` | `id`, `orderId`, `costType`, `businessDate`, `amount`, `currency`, `exchangeRate`, `amountUsd`, `amountLyd`, `settlement`, `supplierId`, `cashAccountId`, `description`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
 | ContainerAllocation | `container_allocations` | `id`, `containerId`, `orderId`, `basisValue`, `manualAmount`, `amountUsd`, `finesUsd`, `computedAt` |
 | StatusHistory | `status_history` | `id`, `orderId`, `statusId`, `locationText`, `businessAt`, `userId`, `note`, `visibleToCustomer`, `source`, `overrideReason`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `deletedAt`, `deletedById`, `deleteReason` |
@@ -371,3 +379,6 @@ erDiagram
 | TrackingView | `tracking_views` | `id`, `orderId`, `via`, `ip`, `userAgent`, `at` |
 | TrackingLookupAttempt | `tracking_lookup_attempts` | `id`, `ip`, `vin`, `success`, `at` |
 | RateLimitHit | `rate_limit_hits` | `id`, `bucket`, `at` |
+| CustomerAccount | `customer_accounts` | `id`, `customerId`, `loginPhone`, `passwordHash`, `isActive`, `failedLoginCount`, `lockedUntil`, `lastLoginAt`, `passwordSetAt`, `version`, `createdAt`, `updatedAt`, `createdById`, `updatedById` |
+| CustomerSession | `customer_sessions` | `id`, `accountId`, `tokenHash`, `ip`, `userAgent`, `createdAt`, `lastSeenAt`, `expiresAt`, `revokedAt` |
+| WebRequest | `web_requests` | `id`, `requestNo`, `kind`, `name`, `phone`, `message`, `payload`, `orderId`, `status`, `staffNote`, `handledById`, `handledAt`, `ip`, `version`, `createdAt`, `updatedAt` |

@@ -18,6 +18,7 @@ import { FinesSection } from '@/ui/order/fines-section';
 import { DomesticSection } from '@/ui/order/domestic-section';
 import { DocumentsMenu } from '@/ui/order/documents-menu';
 import { TrackingShare } from '@/ui/order/tracking-share';
+import { ListingSection } from '@/ui/order/listing-section';
 import { DeleteEntityButton } from '@/ui/forms/delete-entity';
 import { HistoryTimeline } from '@/ui/forms/history-timeline';
 import { useActor } from '@/ui/lib/actor-context';
@@ -66,6 +67,7 @@ export function OrderDetail({ o, labels }: { o: OrderView; labels: Record<string
         <StatusTimeline o={o} />
         <DomesticSection o={o} onDone={refresh} />
       </div>
+      <ListingSection key={o.version} o={o} onDone={refresh} />
       <PhotoGallery ownerType="ORDER" ownerId={o.id} />
       {o.internalNotes && <Card><CardContent className="p-4 text-sm"><span className="font-semibold">ملاحظات داخلية: </span>{o.internalNotes}</CardContent></Card>}
       <HistoryTimeline module="ORDERS" entityType="Order" entityId={o.id} />

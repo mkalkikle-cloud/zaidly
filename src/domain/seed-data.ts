@@ -1,4 +1,5 @@
 import type { AccountType, StatusCategory, Subledger } from '@prisma/client';
+import { DEFAULT_PRICING } from './shipping-rates';
 
 /** System account keys used by the posting engine. */
 export const ACC = {
@@ -232,11 +233,13 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   'company.profile': {
     nameAr: 'زايدلي',
     nameEn: '+LY',
-    address: 'طرابلس، ليبيا',
-    phones: ['0935644457', '0915555779'],
-    whatsapp: '0915555779',
+    address: 'طرابلس – بن عاشور – سوق المتلت',
+    phones: ['0935644457', '0943077008'],
+    whatsapp: '0935644457',
     footerText: 'شكراً لتعاملكم مع زايدلي',
     termsText: 'الأسعار بالعملة المتفق عليها. يُعتبر هذا المستند نافذاً بعد ختمه وتوقيعه.',
+    email: 'zayedly218@gmail.com',
     logoFileId: null,
   },
+  'website.pricing': DEFAULT_PRICING,
 };

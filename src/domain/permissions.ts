@@ -3,7 +3,7 @@
 export const MODULES = [
   'ORDERS', 'CONTAINERS', 'CUSTOMERS', 'PAYMENTS', 'EXPENSES', 'FINES', 'DISCOUNTS', 'SUPPLIERS',
   'TREASURY', 'EMPLOYEES', 'ACCOUNTING', 'REPORTS', 'SETTINGS', 'USERS', 'TRACKING',
-  'BACKUPS', 'AUDIT', 'RECYCLE_BIN',
+  'BACKUPS', 'AUDIT', 'RECYCLE_BIN', 'WEBSITE',
 ] as const;
 export type Module = (typeof MODULES)[number];
 
@@ -15,7 +15,7 @@ export const MODULE_LABEL_AR: Record<Module, string> = {
   EXPENSES: 'المصاريف', FINES: 'الغرامات', DISCOUNTS: 'الخصومات', SUPPLIERS: 'الموردون',
   TREASURY: 'الخزائن والمصارف', EMPLOYEES: 'الموظفون', ACCOUNTING: 'المحاسبة', REPORTS: 'التقارير',
   SETTINGS: 'الإعدادات', USERS: 'المستخدمون والأدوار', TRACKING: 'رابط التتبع', BACKUPS: 'النسخ الاحتياطي',
-  AUDIT: 'سجل العمليات', RECYCLE_BIN: 'سلة المحذوفات',
+  AUDIT: 'سجل العمليات', RECYCLE_BIN: 'سلة المحذوفات', WEBSITE: 'الموقع الإلكتروني وحسابات العملاء',
 };
 export const ACTION_LABEL_AR: Record<Action, string> = {
   view: 'عرض', create: 'إضافة', edit: 'تعديل', delete: 'حذف', export: 'تصدير', print: 'طباعة', approve: 'اعتماد',
@@ -70,7 +70,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   },
   {
     code: 'SALES', nameAr: 'مبيعات', isAdmin: false, discountLimitUsd: '200',
-    matrix: { ORDERS: 'VCEP', CONTAINERS: 'V', CUSTOMERS: 'VCEP', PAYMENTS: 'VCP', FINES: 'V', DISCOUNTS: 'VC', TRACKING: 'VP' },
+    matrix: { ORDERS: 'VCEP', CONTAINERS: 'V', CUSTOMERS: 'VCEP', PAYMENTS: 'VCP', FINES: 'V', DISCOUNTS: 'VC', TRACKING: 'VP', WEBSITE: 'VE' },
     fields: ['balance.view'],
   },
   {

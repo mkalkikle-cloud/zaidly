@@ -14,6 +14,7 @@ import { CustomerForm } from '@/ui/forms/customer-form';
 import { PaymentForm } from '@/ui/forms/payment-form';
 import { DeleteEntityButton } from '@/ui/forms/delete-entity';
 import { HistoryTimeline } from '@/ui/forms/history-timeline';
+import { PortalAccess } from '@/ui/forms/portal-access';
 import { useActor } from '@/ui/lib/actor-context';
 import { useSubmit } from '@/ui/lib/hooks';
 import { api } from '@/ui/lib/api-client';
@@ -108,6 +109,7 @@ export function CustomerDetail({ data }: { data: A }) {
           )}
         </Card>
       )}
+      <PortalAccess customerId={c.id} defaultPhone={c.phone1 ?? c.phone2 ?? null} customerName={c.name} />
       <HistoryTimeline module="CUSTOMERS" entityType="Customer" entityId={c.id} />
       <Dialog wide open={edit} onOpenChange={setEdit} title="تعديل العميل">
         <CustomerForm initial={{ id: c.id, version: c.version, name: c.name, phone1: c.phone1 ?? '', phone2: c.phone2 ?? '', nationalId: c.nationalId ?? '', cityId: c.cityId ?? '', address: c.address ?? '', notes: c.notes ?? '' }} onSaved={() => { setEdit(false); refresh(); }} />
