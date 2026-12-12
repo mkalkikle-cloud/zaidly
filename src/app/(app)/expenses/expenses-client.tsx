@@ -16,6 +16,7 @@ import { useLookups, opts } from '@/ui/lib/lookups';
 import { useDraft, useSubmit } from '@/ui/lib/hooks';
 import { formatDate, todayTripoli } from '@/domain/dates';
 import { toast } from 'sonner';
+import { shrinkImage } from '@/ui/lib/shrink-image';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = any;
@@ -61,7 +62,7 @@ export function ExpensesClient({ data }: { data: { rows: R[]; total: number; pag
             const file = e.target.files?.[0];
             if (!file) return;
             const fd = new FormData();
-            fd.append('file', file);
+            fd.append('file', await shrinkImage(file));
             const res = await fetch('/api/files/upload', { method: 'POST', body: fd });
             const j = await res.json();
             if (!res.ok) toast.error(j.error?.message ?? 'فشل الرفع'); else setF({ attachmentId: j.data.id });

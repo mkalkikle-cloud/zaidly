@@ -6,6 +6,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle } from '../components/c
 import { Checkbox, Select } from '../components/input';
 import { useActor } from '../lib/actor-context';
 import { api } from '../lib/api-client';
+import { shrinkImage, batchBySize } from '../lib/shrink-image';
 import { toast } from 'sonner';
 import { cn } from '../lib/cn';
 
@@ -31,14 +32,15 @@ export function PhotoGallery({ ownerType, ownerId }: { ownerType: 'ORDER' | 'CON
     const list = Array.from(files).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
     if (!list.length) return;
     setUploading(list.length);
-    // send in batches of 5 so a weak connection does not lose a whole batch
-    for (let i = 0; i < list.length; i += 5) {
+    // shrink large photos, then send small batches so a weak connection does not lose a whole batch
+    const ready = await Promise.all(list.map(shrinkImage));
+    for (const batch of batchBySize(ready)) {
       const fd = new FormData();
       fd.append('ownerType', ownerType);
       fd.append('ownerId', ownerId);
       fd.append('stage', stage);
       fd.append('visibleToCustomer', String(visible));
-      list.slice(i, i + 5).forEach((f) => fd.append('files', f));
+      batch.forEach((f) => fd.append('files', f));
       let ok = false;
       for (let attempt = 0; attempt < 3 && !ok; attempt++) {
         try {
@@ -51,7 +53,7 @@ export function PhotoGallery({ ownerType, ownerId }: { ownerType: 'ORDER' | 'CON
         }
       }
       if (!ok) toast.error('تعذر رفع بعض الصور بسبب الاتصال. أعد المحاولة.');
-      setUploading((u) => Math.max(0, u - 5));
+      setUploading((u) => Math.max(0, u - batch.length));
     }
     setUploading(0);
     load();

@@ -5,7 +5,7 @@
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["postgresqlExtensions"]
-  binaryTargets   = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x", "linux-arm64-openssl-3.0.x"]
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x", "linux-arm64-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -1357,6 +1357,17 @@ model TrackingLookupAttempt {
   @@index([ip, at])
   @@index([vin, at])
   @@map("tracking_lookup_attempts")
+}
+
+/// File bytes kept inside PostgreSQL (STORAGE_DRIVER=db) for hosts without a persistent disk, e.g. Vercel (D-47).
+model FileBlob {
+  key       String   @id
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("file_blobs")
 }
 
 model RateLimitHit {
