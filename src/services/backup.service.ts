@@ -41,7 +41,13 @@ function stampName(kind: string) {
 }
 
 /** Full backup: pg_dump (custom format) + uploaded files, compressed into one timestamped archive. */
+/** Vercel has no pg_dump and no disk: backups live in the database host's own panel (Neon), D-47. */
+function assertBackupsAvailable() {
+  if (process.env.VERCEL) throw new AppError('BACKUP_UNAVAILABLE', 'النسخ الاحتياطي من داخل المنظومة غير متاح على Vercel. نسخ قاعدة البيانات تُدار من لوحة Neon.', 409);
+}
+
 export async function createBackup(actor: Actor | null, kind: 'MANUAL' | 'SCHEDULED' | 'SAFETY' = 'MANUAL') {
+  assertBackupsAvailable();
   if (actor && actor.roleCode !== 'SYSTEM') requireCapability(actor, 'backup.restore');
   const id = newId();
   const fileName = stampName(kind);
@@ -120,6 +126,7 @@ export const RESTORE_CONFIRMATION = 'استرجاع';
  * The restore itself is appended to the audit log afterwards (the safety backup keeps the newer audit trail, D-25).
  */
 export async function restoreBackup(actor: Actor, id: string, confirmation: string) {
+  assertBackupsAvailable();
   requireCapability(actor, 'backup.restore');
   if (confirmation.trim() !== RESTORE_CONFIRMATION) throw Errors.validation(`اكتب «${RESTORE_CONFIRMATION}» للتأكيد.`);
   const b = await prisma.backup.findUnique({ where: { id } });

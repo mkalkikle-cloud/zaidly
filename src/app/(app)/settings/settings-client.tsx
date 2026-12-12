@@ -12,6 +12,7 @@ import { useSubmit } from '@/ui/lib/hooks';
 import { formatDate, todayTripoli } from '@/domain/dates';
 import { LIST_LABEL_AR, LIST_TYPES, CATEGORY_TABS } from '@/domain/seed-data';
 import { toast } from 'sonner';
+import { shrinkImage } from '@/ui/lib/shrink-image';
 
 interface Item { id: string; listType: string; labelAr: string; code: string | null; parentId: string | null; sortOrder: number; isActive: boolean; isSystem: boolean; glAccountId: string | null; version: number }
 interface Status { id: string; nameAr: string; category: string; systemKey: string | null; sortOrder: number; isActive: boolean; version: number }
@@ -275,7 +276,7 @@ function Company({ profile }: { profile: Profile }) {
             if (!file) return;
             setUploading(true);
             const fd = new FormData();
-            fd.append('file', file);
+            fd.append('file', await shrinkImage(file));
             const res = await fetch('/api/files/upload', { method: 'POST', body: fd });
             const j = await res.json();
             setUploading(false);

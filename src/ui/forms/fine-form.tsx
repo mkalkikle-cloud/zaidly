@@ -9,6 +9,7 @@ import { useLookups, opts } from '../lib/lookups';
 import { useSubmit } from '../lib/hooks';
 import { todayTripoli } from '@/domain/dates';
 import { toast } from 'sonner';
+import { shrinkImage } from '../lib/shrink-image';
 
 export function FineForm({ orderId, containerId, hasCustomer, onSaved }: { orderId?: string | null; containerId?: string | null; hasCustomer: boolean; onSaved: () => void }) {
   const actor = useActor();
@@ -39,7 +40,7 @@ export function FineForm({ orderId, containerId, hasCustomer, onSaved }: { order
           const file = e.target.files?.[0];
           if (!file) return;
           const fd = new FormData();
-          fd.append('file', file);
+          fd.append('file', await shrinkImage(file));
           const res = await fetch('/api/files/upload', { method: 'POST', body: fd });
           const j = await res.json();
           if (!res.ok) toast.error(j.error?.message ?? 'فشل الرفع'); else setF((x) => ({ ...x, attachmentId: j.data.id }));

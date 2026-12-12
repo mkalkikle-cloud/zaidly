@@ -13,7 +13,9 @@ const securityHeaders = [
 ];
 const nextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['@node-rs/argon2', 'sharp', 'playwright-core', 'exceljs'],
+  serverExternalPackages: ['@node-rs/argon2', 'sharp', 'playwright-core', 'exceljs', '@sparticuz/chromium'],
+  // Vercel: ship the packaged Chromium (PDFs) and the Cairo font files read at runtime with every server function.
+  outputFileTracingIncludes: { '/api/**/*': ['./node_modules/@sparticuz/chromium/bin/**', './node_modules/@fontsource/cairo/files/cairo-*-normal.woff2'] },
   experimental: { serverActions: { bodySizeLimit: '25mb' } },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

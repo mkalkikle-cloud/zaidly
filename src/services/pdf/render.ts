@@ -8,9 +8,19 @@ import { chromium, type Browser } from 'playwright-core';
  */
 let browser: Promise<Browser> | null = null;
 
+/** Serverless hosts (Vercel) have no system Chromium: use the packaged build from @sparticuz/chromium (D-47). */
+async function launchOptions(): Promise<{ executablePath: string; args: string[] }> {
+  if (process.env.VERCEL && !process.env.CHROMIUM_PATH) {
+    const { default: serverless } = await import('@sparticuz/chromium');
+    serverless.setGraphicsMode = false;
+    return { executablePath: await serverless.executablePath(), args: [...serverless.args, '--font-render-hinting=none'] };
+  }
+  return { executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'] };
+}
+
 function launch(): Promise<Browser> {
   if (!browser) {
-    browser = chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'] }).catch((e) => {
+    browser = launchOptions().then((o) => chromium.launch(o)).catch((e) => {
       browser = null;
       throw e;
     });
